@@ -1,0 +1,2009 @@
+<!doctype html>
+<html lang="mn">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f6fb">
+  <title>KosenClub — Дугуйлан</title>
+  <style>
+    :root {
+      font-family: Inter, "Segoe UI", Arial, sans-serif;
+      color: #20243a;
+      background: #f5f6fb;
+      font-synthesis: none;
+      text-rendering: optimizeLegibility;
+      --purple: #5142e8;
+      --purple-dark: #4334d5;
+      --muted: #85899b;
+      --line: #ececf3;
+      --surface: #fff;
+    }
+
+    * { box-sizing: border-box; }
+    body { min-width: 320px; min-height: 100vh; margin: 0; background: #f5f6fb; }
+    button, input { font: inherit; }
+    button { cursor: pointer; }
+    [hidden] { display: none !important; }
+
+    .auth-screen { min-height: 100vh; display: grid; place-items: center; padding: 24px; }
+    .auth-card {
+      width: min(100%, 430px);
+      padding: 36px;
+      border: 1px solid #e8e9f1;
+      border-radius: 20px;
+      background: #fff;
+      box-shadow: 0 24px 70px #26385d14;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; font-size: 16px; font-weight: 750; letter-spacing: -.03em; }
+    .brand-mark {
+      display: grid; width: 39px; height: 39px; place-items: center;
+      border-radius: 12px; color: #fff; background: var(--purple); font-weight: 800;
+    }
+    .auth-card .brand { margin-bottom: 30px; }
+    .auth-card h1 { margin: 0; font-size: 27px; letter-spacing: -.045em; }
+    .auth-subtitle { margin: 8px 0 24px; color: #767b8d; font-size: 14px; line-height: 1.55; }
+    .auth-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; margin-bottom: 23px; padding: 4px; border-radius: 10px; background: #f1f1f7; }
+    .auth-tab { min-height: 39px; border: 0; border-radius: 7px; color: #777b8d; background: transparent; font-size: 14px; font-weight: 650; }
+    .auth-tab[aria-selected="true"] { color: #29264a; background: #fff; box-shadow: 0 1px 3px #1a2a461a; }
+    .form-field { margin-bottom: 16px; }
+    .form-field label { display: block; margin-bottom: 7px; font-size: 13px; font-weight: 650; }
+    .form-hint { display: block; margin-top: 6px; color: #85899a; font-size: 11px; line-height: 1.4; }
+    .form-field input, .form-field select {
+      width: 100%; height: 46px; padding: 0 13px; border: 1px solid #dfe1ea;
+      border-radius: 9px; outline: none; color: #20243a; background: #fff; font-size: 14px;
+    }
+    .form-field input:focus, .form-field select:focus, .search-input:focus { border-color: #8178ef; box-shadow: 0 0 0 3px #8178ef20; }
+    .form-field input::placeholder { color: #a4a7b5; }
+    .teacher-club-options { display: grid; gap: 8px; max-height: 180px; overflow-y: auto; padding: 10px 12px; border: 1px solid #dfe1ea; border-radius: 9px; }
+    .teacher-club-choice { display: flex !important; align-items: center; gap: 9px; margin: 0 !important; color: #686d7e; font-size: 12px !important; font-weight: 400 !important; }
+    .teacher-club-choice input { width: 16px !important; height: 16px !important; margin: 0; accent-color: var(--purple); }
+    .remember-row { display: flex; align-items: center; gap: 9px; margin: 0 0 17px; color: #686d7e; font-size: 12px; }
+    .remember-row input { width: 15px; height: 15px; margin: 0; accent-color: var(--purple); }
+    .forgot-password-row { display: flex; justify-content: flex-end; margin: -7px 0 17px; }
+    .forgot-password-button { padding: 0; border: 0; color: #5142e8; background: transparent; font-size: 12px; font-weight: 650; }
+    .primary-button {
+      min-height: 43px; padding: 0 17px; border: 0; border-radius: 9px;
+      color: #fff; background: var(--purple); font-size: 13px; font-weight: 700;
+      transition: background .15s, transform .15s;
+    }
+    .primary-button:hover { background: var(--purple-dark); }
+    .primary-button:active { transform: translateY(1px); }
+    .auth-submit { width: 100%; min-height: 46px; margin-top: 2px; font-size: 14px; }
+    button:disabled { cursor: wait; opacity: .65; }
+    .form-message { min-height: 20px; margin: 12px 0 0; color: #b42318; font-size: 13px; line-height: 1.5; }
+
+    .workspace { min-height: 100vh; }
+    .mobile-brand, .mobile-bottom-nav { display: none; }
+    .sidebar {
+      position: fixed; inset: 0 auto 0 0; z-index: 3; display: flex; width: 252px;
+      flex-direction: column; padding: 25px 17px 18px; border-right: 1px solid var(--line); background: #fff;
+    }
+    .sidebar .brand { padding: 0 7px; margin-bottom: 37px; }
+    .menu-label { margin: 0 0 11px 9px; color: #a1a3b0; font-size: 10px; font-weight: 750; letter-spacing: .1em; }
+    .nav-list { display: grid; gap: 5px; }
+    .nav-item {
+      display: flex; align-items: center; gap: 12px; min-height: 43px; width: 100%;
+      padding: 0 11px; border: 0; border-radius: 9px; color: #666b7d; background: transparent;
+      text-align: left; font-size: 13px; font-weight: 600;
+    }
+    .nav-item:hover { color: #373174; background: #f6f5ff; }
+    .nav-item[aria-current="page"] { color: #fff; background: var(--purple); box-shadow: 0 4px 11px #5142e833; }
+    .nav-icon { display: grid; width: 17px; place-items: center; font-size: 16px; line-height: 1; }
+    .nav-count { display: grid; width: 18px; height: 18px; place-items: center; margin-left: auto; border-radius: 50%; color: #513f00; background: #ffd85d; font-size: 10px; }
+    .profile {
+      display: flex; align-items: center; gap: 10px; margin-top: auto; padding: 12px 8px 3px;
+      border-top: 1px solid var(--line);
+    }
+    .avatar { display: grid; width: 36px; height: 36px; flex: 0 0 36px; place-items: center; border-radius: 50%; color: #5447bc; background: #eeedff; font-size: 13px; font-weight: 700; }
+    .profile-text { min-width: 0; flex: 1; }
+    .profile-name { overflow: hidden; color: #343749; font-size: 12px; font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
+    .profile-email { overflow: hidden; margin-top: 3px; color: #9295a3; font-size: 10px; text-overflow: ellipsis; white-space: nowrap; }
+    .logout-button { border: 0; color: #8c8f9d; background: transparent; font-size: 18px; }
+
+    .main-panel { min-height: 100vh; margin-left: 252px; padding: 28px clamp(22px, 3.2vw, 48px) 50px; }
+    .topbar { display: flex; align-items: center; gap: 17px; margin: 0 auto 28px; max-width: 1200px; }
+    .menu-toggle { display: none; width: 40px; height: 40px; border: 1px solid var(--line); border-radius: 10px; background: #fff; color: #55596b; }
+    .search-wrap { position: relative; width: min(100%, 390px); }
+    .search-icon { position: absolute; top: 50%; left: 14px; color: #73778a; font-size: 15px; transform: translateY(-50%); pointer-events: none; }
+    .search-input {
+      width: 100%; height: 42px; padding: 0 14px 0 39px; border: 1px solid #e6e7ef;
+      border-radius: 10px; outline: none; background: #fff; color: #20243a; font-size: 13px;
+    }
+    .topbar-spacer { flex: 1; }
+    .topbar-greeting { color: #767b8c; font-size: 12px; }
+    .topbar-greeting strong { display: block; margin-top: 3px; color: #303449; font-size: 13px; }
+    .page-content { max-width: 1200px; margin: 0 auto; }
+    .page-heading { display: flex; align-items: flex-end; justify-content: space-between; gap: 20px; margin-bottom: 22px; }
+    .page-heading h1 { margin: 0; font-size: clamp(24px, 2.4vw, 32px); letter-spacing: -.045em; }
+    .page-heading p { margin: 7px 0 0; color: #86899a; font-size: 13px; }
+    .result-count { color: #85899b; font-size: 12px; white-space: nowrap; }
+    .filter-chips { display: flex; gap: 8px; overflow-x: auto; margin: 0 0 19px; padding-bottom: 3px; }
+    .filter-chip { flex: 0 0 auto; padding: 8px 13px; border: 1px solid #e7e8ef; border-radius: 20px; color: #74788a; background: #fff; font-size: 11px; font-weight: 650; }
+    .filter-chip[aria-pressed="true"] { border-color: #e2dfff; color: #4b3bde; background: #eeedff; }
+    .club-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+    .club-card { overflow: hidden; border: 1px solid #eaebf1; border-radius: 15px; background: #fff; box-shadow: 0 3px 12px #26385d08; transition: transform .18s, box-shadow .18s; }
+    .club-card:hover { transform: translateY(-2px); box-shadow: 0 10px 24px #26385d12; }
+    .club-cover { display: flex; align-items: center; min-height: 84px; padding: 15px 19px; color: #fff; }
+    .club-letter { font-size: 30px; font-weight: 800; line-height: 1; }
+    .club-body { padding: 15px 16px 14px; }
+    .club-title { overflow: hidden; margin: 0; color: #303449; font-size: 14px; font-weight: 750; text-overflow: ellipsis; white-space: nowrap; }
+    .club-meta { margin: 7px 0 13px; color: #85899a; font-size: 11px; }
+    .club-footer { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .status-pill { padding: 5px 9px; border-radius: 20px; color: #35775c; background: #e7f5ed; font-size: 10px; font-weight: 650; white-space: nowrap; }
+    .status-pill.full { color: #946728; background: #fff2dc; }
+    .status-pill.joined { color: #4e42ca; background: #eeedff; }
+    .outline-button { min-height: 32px; padding: 0 12px; border: 1px solid #e4e5ed; border-radius: 8px; color: #55596b; background: #fff; font-size: 11px; font-weight: 650; white-space: nowrap; }
+    .outline-button:hover { border-color: #c9c4ff; color: #4b3bde; background: #faf9ff; }
+    .empty-state { grid-column: 1 / -1; padding: 46px 20px; border: 1px dashed #dedfea; border-radius: 14px; color: #85899a; background: #fff; text-align: center; font-size: 13px; }
+    .event-list { display: grid; gap: 12px; max-width: 850px; }
+    .event-card, .notice-card { display: flex; align-items: center; gap: 16px; padding: 17px; border: 1px solid #eaebf1; border-radius: 13px; background: #fff; }
+    .event-date { display: grid; width: 52px; height: 52px; flex: 0 0 52px; place-content: center; border-radius: 11px; color: #4b3bde; background: #eeedff; text-align: center; font-size: 11px; font-weight: 700; }
+    .event-date strong { display: block; font-size: 17px; }
+    .event-info { flex: 1; }
+    .event-info strong { display: block; font-size: 13px; }
+    .event-info span { display: block; margin-top: 5px; color: #85899a; font-size: 11px; }
+    .notice-card { align-items: flex-start; }
+    .notice-dot { width: 9px; height: 9px; flex: 0 0 9px; margin-top: 5px; border-radius: 50%; background: #6455ee; }
+    .notice-copy strong { font-size: 13px; }
+    .notice-copy p { margin: 5px 0 0; color: #85899a; font-size: 12px; line-height: 1.5; }
+    .notice-open { flex: 1; padding: 0; border: 0; color: inherit; background: transparent; text-align: left; }
+    .notification-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 14px; max-width: 850px; margin: -5px 0 14px; }
+    .notification-select-all { display: inline-flex; align-items: center; gap: 9px; color: #686d7e; font-size: 12px; }
+    .notification-select-all input, .notification-select input { width: 16px; height: 16px; margin: 0; accent-color: var(--purple); }
+    .notification-actions { display: flex; align-items: center; gap: 12px; }
+    .notification-selected-count { color: #85899a; font-size: 11px; }
+    .notification-delete { min-height: 36px; padding: 0 12px; border: 1px solid #f0caca; border-radius: 8px; color: #b42318; background: #fff; font-size: 11px; font-weight: 700; }
+    .notification-delete:hover:not(:disabled) { background: #fff5f5; }
+    .notification-delete:disabled { border-color: #e6e7ee; color: #a0a3b0; background: #f5f5f8; cursor: not-allowed; opacity: 1; }
+    .notification-select { display: flex; align-items: flex-start; padding-top: 1px; }
+    .notice-card.is-selected { border-color: #bcb6ff; box-shadow: 0 0 0 2px #5142e812; }
+    .notification-empty { max-width: 850px; padding: 34px 20px; border: 1px dashed #dedfea; border-radius: 13px; color: #85899a; background: #fff; text-align: center; font-size: 13px; }
+    .notice-card { cursor: pointer; }
+    .notification-select, .notification-select input { cursor: pointer; }
+    .notice-copy small { display: block; margin-top: 9px; color: #9295a3; font-size: 10px; }
+    .notification-dialog-date { margin-bottom: 0; color: #9295a3 !important; font-size: 11px !important; }
+    .admin-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 16px; max-width: 1050px; }
+    .admin-grid.moderator-view { grid-template-columns: minmax(0, 1fr); }
+    .admin-grid .settings-card { min-width: 0; }
+    .admin-form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 12px; }
+    .admin-form-grid .form-field.full-width { grid-column: 1 / -1; }
+    .admin-form-grid textarea {
+      width: 100%; min-height: 83px; padding: 10px 11px; border: 1px solid #e1e3eb;
+      border-radius: 8px; outline: none; resize: vertical; color: #303449; background: #fff; font: inherit; font-size: 13px;
+    }
+    .admin-form-grid textarea:focus { border-color: #8178ef; box-shadow: 0 0 0 3px #8178ef20; }
+    .admin-inline { display: flex; align-items: center; gap: 9px; margin: 3px 0 14px; color: #686d7e; font-size: 12px; }
+    .admin-inline input { width: 16px; height: 16px; margin: 0; accent-color: var(--purple); }
+    .admin-club-list { display: grid; gap: 9px; max-height: 590px; overflow-y: auto; }
+    .admin-club-row { display: flex; align-items: center; gap: 10px; padding: 11px; border: 1px solid #ececf3; border-radius: 9px; }
+    .admin-club-color { width: 28px; height: 28px; flex: 0 0 28px; border-radius: 8px; }
+    .admin-club-copy { min-width: 0; flex: 1; }
+    .admin-club-copy strong { display: block; overflow: hidden; color: #383b4d; font-size: 12px; text-overflow: ellipsis; white-space: nowrap; }
+    .admin-club-copy small { display: block; margin-top: 4px; color: #898d9d; font-size: 10px; }
+    .admin-club-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+    .admin-club-actions button, .club-member-row button {
+      min-height: 31px; padding: 0 9px; border: 1px solid #e4e5ed; border-radius: 7px;
+      color: #55596b; background: #fff; font-size: 10px; font-weight: 650;
+    }
+    .admin-club-actions button:hover, .club-member-row button:hover { border-color: #c9c4ff; color: #4b3bde; }
+    .club-member-list { display: grid; gap: 9px; max-height: 55vh; overflow-y: auto; }
+    .club-member-row { display: flex; align-items: center; gap: 12px; padding: 11px; border: 1px solid #ececf3; border-radius: 9px; }
+    .club-member-copy { min-width: 0; flex: 1; }
+    .club-member-copy strong, .club-member-copy small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .club-member-copy strong { color: #383b4d; font-size: 12px; }
+    .club-member-copy small { margin-top: 4px; color: #898d9d; font-size: 10px; }
+    .people-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 12px; max-width: 1000px; }
+    .person-card { padding: 16px; border: 1px solid #eaebf1; border-radius: 12px; background: #fff; }
+    .person-card strong { display: block; color: #383b4d; font-size: 13px; }
+    .person-card .person-role { display: inline-block; margin: 8px 0; padding: 4px 8px; border-radius: 12px; color: #4b3bde; background: #eeedff; font-size: 10px; font-weight: 700; }
+    .person-card small { display: block; color: #85899a; font-size: 11px; line-height: 1.5; }
+    .admin-user-copy .user-details { margin-top: 5px; line-height: 1.5; white-space: normal; }
+    .teacher-assignment { display: grid; gap: 9px; min-width: 180px; }
+    .teacher-assignment select { width: 100%; min-height: 62px; padding: 5px; border: 1px solid #e1e3eb; border-radius: 8px; color: #303449; background: #fff; font: inherit; font-size: 11px; }
+    .dialog-card.is-scrollable { max-height: calc(100vh - 40px); overflow-y: auto; }
+    .admin-users-card { grid-column: 1 / -1; }
+    .admin-user-list { display: grid; gap: 9px; }
+    .admin-user-row { display: flex; align-items: center; gap: 12px; padding: 11px; border: 1px solid #ececf3; border-radius: 9px; }
+    .admin-user-copy { min-width: 0; flex: 1; }
+    .admin-user-copy strong, .admin-user-copy small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .admin-user-copy strong { color: #383b4d; font-size: 12px; }
+    .admin-user-copy small { margin-top: 4px; color: #898d9d; font-size: 10px; }
+    .admin-user-row select { min-width: 120px; height: 36px; padding: 0 9px; border: 1px solid #e1e3eb; border-radius: 8px; color: #303449; background: #fff; font: inherit; font-size: 12px; }
+    .overlay { position: fixed; inset: 0; z-index: 5; display: grid; place-items: center; padding: 20px; background: #1c203b66; }
+    .dialog-card { position: relative; width: min(100%, 470px); overflow: hidden; border-radius: 17px; background: #fff; box-shadow: 0 25px 70px #1e214840; }
+    .dialog-cover { min-height: 120px; padding: 25px; color: #fff; }
+    .dialog-close { position: absolute; top: 13px; right: 13px; display: grid; width: 32px; height: 32px; place-items: center; border: 0; border-radius: 50%; color: #42445a; background: #ffffffdf; font-size: 18px; }
+    .dialog-content { padding: 22px; }
+    .dialog-content h2 { margin: 0; font-size: 21px; letter-spacing: -.035em; }
+    .dialog-content p { color: #777b8d; font-size: 13px; line-height: 1.6; }
+    .dialog-details { display: grid; gap: 10px; margin: 18px 0; color: #54586a; font-size: 12px; }
+    .dialog-actions { display: flex; justify-content: flex-end; gap: 9px; }
+    .toast { position: fixed; right: 20px; bottom: 20px; z-index: 8; max-width: min(390px, calc(100vw - 40px)); padding: 13px 16px; border-radius: 10px; color: #fff; background: #292b40; box-shadow: 0 8px 25px #20243a33; font-size: 13px; }
+    .settings-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; max-width: 930px; }
+    .settings-card { padding: 21px; border: 1px solid #eaebf1; border-radius: 14px; background: #fff; box-shadow: 0 3px 12px #26385d08; }
+    .settings-card h2 { margin: 0; font-size: 15px; letter-spacing: -.02em; }
+    .settings-card > p { margin: 7px 0 19px; color: #85899a; font-size: 12px; line-height: 1.55; }
+    .settings-card .form-field { margin-bottom: 14px; }
+    .settings-card .form-field input, .settings-card select {
+      width: 100%; height: 42px; padding: 0 11px; border: 1px solid #e1e3eb;
+      border-radius: 8px; outline: none; color: #303449; background: #fff; font-size: 13px;
+    }
+    .settings-card .form-field input:focus, .settings-card select:focus { border-color: #8178ef; box-shadow: 0 0 0 3px #8178ef20; }
+    .settings-card .form-field input[readonly] { color: #838798; background: #f7f7fa; }
+    .settings-actions { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 17px; }
+    .settings-feedback { min-height: 18px; margin: 0; color: #26734e; font-size: 11px; }
+    .settings-feedback.error { color: #b42318; }
+    .settings-save { min-height: 38px; }
+    .report-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; max-width: 1050px; }
+    .report-card { min-height: 112px; padding: 18px; border: 1px solid #eaebf1; border-radius: 14px; background: #fff; }
+    .report-card strong { display: block; margin-top: 9px; color: #303449; font-size: 26px; letter-spacing: -.04em; }
+    .report-card span { color: #85899a; font-size: 12px; font-weight: 650; }
+    .report-detail-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; max-width: 1050px; margin-top: 16px; }
+    .report-list { display: grid; gap: 9px; }
+    .report-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 42px; padding: 8px 10px; border: 1px solid #ececf3; border-radius: 9px; color: #55596b; font-size: 12px; }
+    .report-row strong { color: #303449; }
+    .setting-toggle {
+      display: flex; align-items: center; justify-content: space-between; gap: 15px;
+      padding: 12px 0; border-top: 1px solid #f0f0f5;
+    }
+    .setting-toggle:first-of-type { border-top: 0; }
+    .setting-toggle strong { display: block; color: #383b4d; font-size: 12px; }
+    .setting-toggle small { display: block; margin-top: 4px; color: #898d9d; font-size: 11px; line-height: 1.45; }
+    .setting-toggle input { width: 17px; height: 17px; flex: 0 0 17px; accent-color: var(--purple); }
+
+    body[data-theme="dark"] {
+      color: #eef0fb;
+      background: #171923;
+      --line: #303342;
+      --surface: #222431;
+    }
+    body[data-theme="dark"] .main-panel { color: #eef0fb; }
+    body[data-theme="dark"] .sidebar,
+    body[data-theme="dark"] .auth-card,
+    body[data-theme="dark"] .club-card,
+    body[data-theme="dark"] .event-card,
+    body[data-theme="dark"] .notice-card,
+    body[data-theme="dark"] .notification-empty,
+    body[data-theme="dark"] .settings-card,
+    body[data-theme="dark"] .admin-club-row,
+    body[data-theme="dark"] .dialog-card { border-color: #303342; background: #222431; }
+    body[data-theme="dark"] .auth-card h1,
+    body[data-theme="dark"] .page-heading h1,
+    body[data-theme="dark"] .club-title,
+    body[data-theme="dark"] .settings-card h2,
+    body[data-theme="dark"] .setting-toggle strong,
+    body[data-theme="dark"] .event-info strong,
+    body[data-theme="dark"] .notice-copy strong,
+    body[data-theme="dark"] .dialog-content h2 { color: #eef0fb; }
+    body[data-theme="dark"] .auth-subtitle,
+    body[data-theme="dark"] .page-heading p,
+    body[data-theme="dark"] .club-meta,
+    body[data-theme="dark"] .settings-card > p,
+    body[data-theme="dark"] .setting-toggle small,
+    body[data-theme="dark"] .event-info span,
+    body[data-theme="dark"] .notice-copy p,
+    body[data-theme="dark"] .dialog-content p { color: #a4a8ba; }
+    body[data-theme="dark"] .notice-copy small,
+    body[data-theme="dark"] .admin-inline { color: #a4a8ba; }
+    body[data-theme="dark"] .admin-club-copy strong { color: #eef0fb; }
+    body[data-theme="dark"] .admin-club-copy small { color: #a4a8ba; }
+    body[data-theme="dark"] .club-member-row { border-color: #303342; }
+    body[data-theme="dark"] .club-member-copy strong { color: #eef0fb; }
+    body[data-theme="dark"] .club-member-copy small { color: #a4a8ba; }
+    body[data-theme="dark"] .admin-user-row { border-color: #303342; }
+    body[data-theme="dark"] .admin-user-copy strong { color: #eef0fb; }
+    body[data-theme="dark"] .admin-user-copy small { color: #a4a8ba; }
+    body[data-theme="dark"] .admin-user-row select { border-color: #3a3d4d; color: #eef0fb; background: #292b39; }
+    body[data-theme="dark"] .person-card { border-color: #303342; background: #222431; }
+    body[data-theme="dark"] .person-card strong { color: #eef0fb; }
+    body[data-theme="dark"] .person-card small { color: #a4a8ba; }
+    body[data-theme="dark"] .teacher-assignment select { border-color: #3a3d4d; color: #eef0fb; background: #292b39; }
+    body[data-theme="dark"] .admin-club-actions button,
+    body[data-theme="dark"] .club-member-row button { border-color: #3a3d4d; color: #c4c7d4; background: #292b39; }
+    body[data-theme="dark"] .search-input,
+    body[data-theme="dark"] .form-field input,
+    body[data-theme="dark"] .form-field select,
+    body[data-theme="dark"] .settings-card .form-field input,
+    body[data-theme="dark"] .settings-card select,
+    body[data-theme="dark"] .admin-form-grid textarea { border-color: #3a3d4d; color: #eef0fb; background: #292b39; }
+    body[data-theme="dark"] .settings-card .form-field input[readonly] { background: #252735; }
+    body[data-theme="dark"] .auth-tabs,
+    body[data-theme="dark"] .filter-chip,
+    body[data-theme="dark"] .outline-button { border-color: #3a3d4d; color: #c4c7d4; background: #292b39; }
+    body[data-theme="dark"] .auth-tab[aria-selected="true"] { color: #f3f2ff; background: #373447; }
+    body[data-theme="dark"] .setting-toggle { border-color: #343645; }
+    body[data-theme="dark"] .event-date { background: #373447; }
+    body[data-theme="dark"] .nav-item { color: #b0b3c2; }
+    body[data-theme="dark"] .nav-item[aria-current="page"] { color: #fff; background: var(--purple); }
+    body[data-theme="dark"] .profile-name { color: #e2e4ef; }
+    body[data-theme="dark"] .menu-toggle { border-color: #3a3d4d; color: #e0e2ec; background: #222431; }
+    body[data-theme="dark"] .outline-button:hover { color: #cecaff; background: #343247; }
+    body[data-theme="dark"] .notification-select-all { color: #b0b3c2; }
+    body[data-theme="dark"] .notification-delete { border-color: #603b43; color: #ff9a9a; background: #30242b; }
+    body[data-theme="dark"] .notification-delete:hover:not(:disabled) { background: #3a2932; }
+    body[data-theme="dark"] .notification-delete:disabled { border-color: #3a3d4d; color: #85899a; background: #292b39; }
+    body[data-theme="dark"] .mobile-bottom-nav { border-color: #303342; background: #222431; }
+    body[data-theme="dark"] .mobile-nav-item { color: #aeb2c1; }
+    body[data-theme="dark"] .mobile-nav-item[aria-current="page"] { color: #cbc6ff; background: #373447; }
+    body[data-theme="dark"] .report-card,
+    body[data-theme="dark"] .report-row { border-color: #303342; background: #222431; }
+    body[data-theme="dark"] .report-card strong,
+    body[data-theme="dark"] .report-row strong { color: #eef0fb; }
+
+    @media (max-width: 1050px) {
+      .club-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .sidebar { width: 225px; }
+      .main-panel { margin-left: 225px; }
+    }
+    @media (max-width: 700px) {
+      .sidebar { display: none; }
+      .main-panel { margin-left: 0; padding: 0 16px 88px; }
+      .topbar {
+        position: sticky; top: 0; z-index: 4; min-height: 64px; margin: 0 -16px 18px;
+        padding: 10px 16px; border-bottom: 1px solid #ececf4; background: #5142e8;
+        box-shadow: 0 6px 18px #5142e81a;
+      }
+      .topbar .search-wrap { order: 2; flex: 1; }
+      .topbar .search-input { height: 40px; border: 0; border-radius: 12px; background: #ffffffef; }
+      .topbar .search-icon { color: #777b8d; }
+      .topbar-avatar { display: none; }
+      .menu-toggle { display: none; }
+      .topbar-greeting { display: none; }
+      .mobile-brand { display: flex; align-items: center; gap: 8px; color: #fff; font-size: 14px; font-weight: 800; }
+      .mobile-brand-mark { display: grid; width: 32px; height: 32px; place-items: center; border-radius: 9px; background: #fff; color: #5142e8; }
+      .topbar-spacer { display: none; }
+      .page-heading { align-items: flex-start; flex-direction: column; gap: 7px; margin-bottom: 16px; }
+      .page-heading h1 { font-size: 22px; }
+      .page-heading p { font-size: 12px; }
+      .filter-chips { margin: 0 -16px 15px; padding: 0 16px 5px; }
+      .club-grid { grid-template-columns: 1fr; gap: 12px; }
+      .club-card { border-radius: 14px; box-shadow: 0 5px 16px #26385d0b; }
+      .club-cover { min-height: 72px; padding: 14px 17px; }
+      .settings-grid { grid-template-columns: 1fr; }
+      .admin-grid { grid-template-columns: 1fr; }
+      .report-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .report-detail-grid { grid-template-columns: 1fr; }
+      .mobile-bottom-nav {
+        position: fixed; left: 0; right: 0; bottom: 0; z-index: 6;
+        display: grid; grid-template-columns: repeat(auto-fit, minmax(64px, 1fr)); height: 68px;
+        padding: 7px 8px 6px; border-top: 1px solid #e7e8f0; background: #fff;
+        box-shadow: 0 -8px 24px #26385d10;
+      }
+      .mobile-nav-item {
+        display: grid; place-content: center; justify-items: center; gap: 4px;
+        border: 0; border-radius: 10px; color: #8a8da0; background: transparent;
+        font-size: 10px; font-weight: 700;
+      }
+      .mobile-nav-item span:first-child { font-size: 20px; line-height: 1; }
+      .mobile-nav-item[aria-current="page"] { color: #5142e8; background: #f1efff; }
+      .event-card, .notice-card { padding: 14px 13px; }
+      .notification-toolbar { align-items: flex-start; }
+      .dialog-card { width: min(100%, 430px); }
+      .overlay { align-items: end; padding: 12px; }
+      .dialog-card { border-radius: 18px 18px 12px 12px; }
+      .toast { left: 16px; right: 16px; bottom: 82px; max-width: none; }
+    }
+    @media (max-width: 460px) {
+      .auth-screen { align-items: stretch; padding: 0; background: #fff; }
+      .auth-card { width: 100%; min-height: 100vh; padding: 24px 22px; border: 0; border-radius: 0; box-shadow: none; }
+      .auth-card .brand { margin-bottom: 42px; }
+      .auth-card h1 { font-size: 25px; }
+      .club-grid { grid-template-columns: 1fr; }
+      .club-cover { min-height: 77px; }
+      .result-count { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <main class="auth-screen" id="auth-screen">
+    <section class="auth-card" id="auth-view">
+      <div class="brand"><span class="brand-mark" aria-hidden="true">K</span><span>KosenClub</span></div>
+      <h1 id="form-title">Тавтай морил</h1>
+      <p class="auth-subtitle" id="form-subtitle">Дугуйлангаа хайж, сонирхлоо хөгжүүлээрэй.</p>
+      <div class="auth-tabs" role="tablist" aria-label="Нэвтрэх эсвэл бүртгүүлэх">
+        <button class="auth-tab" id="login-tab" type="button" role="tab" aria-selected="true">Нэвтрэх</button>
+        <button class="auth-tab" id="signup-tab" type="button" role="tab" aria-selected="false">Бүртгүүлэх</button>
+      </div>
+      <form id="auth-form">
+        <div class="form-field" id="name-field" hidden>
+          <label for="name">Таны нэр</label>
+          <input id="name" name="name" type="text" autocomplete="name" minlength="2" placeholder="Нэрээ оруулна уу" disabled>
+        </div>
+        <div class="form-field">
+          <label for="email">И-мэйл хаяг</label>
+          <input id="email" name="email" type="email" autocomplete="username" required placeholder="name@example.com">
+        </div>
+        <div class="form-field">
+          <label id="role-label" for="account-role">Та хэн бэ?</label>
+          <select id="account-role" name="role" required>
+            <option value="student">Сурагч</option>
+            <option value="teacher">Багш</option>
+            <option value="admin">Админ</option>
+          </select>
+          <small class="form-hint">Багшийн бүртгэлийг админ зөвшөөрсний дараа багшийн эрх идэвхжинэ.</small>
+        </div>
+        <div class="form-field" id="teacher-clubs-field" hidden>
+         <label>Модератороор ажиллах дугуйлангаа сонгоно уу</label>
+         <div class="teacher-club-options" id="teacher-club-options"></div>
+         <small class="form-hint">Сонгосон дугуйлангийн хүсэлтийг админ зөвшөөрсний дараа удирдах эрх идэвхжинэ.</small>
+        </div>
+        <div class="form-field">
+          <label for="password">Нууц үг</label>
+          <input id="password" name="password" type="password" autocomplete="current-password" minlength="8" required placeholder="Дор хаяж 8 тэмдэгт">
+        </div>
+        <label class="remember-row" id="remember-row" for="remember-me">
+          <input id="remember-me" name="rememberMe" type="checkbox" checked>
+          <span>Намайг сануулах (30 хоног)</span>
+        </label>
+        <div class="forgot-password-row" id="forgot-password-row">
+          <button class="forgot-password-button" id="forgot-password-button" type="button">Нууц үгээ мартсан уу?</button>
+        </div>
+        <button class="primary-button auth-submit" id="submit-button" type="submit">Нэвтрэх</button>
+        <p class="form-message" id="message" role="alert" aria-live="polite"></p>
+      </form>
+    </section>
+  </main>
+
+  <div class="overlay" id="forgot-password-dialog" hidden>
+    <section class="dialog-card" role="dialog" aria-modal="true" aria-labelledby="forgot-password-title">
+      <button class="dialog-close" id="forgot-password-close" type="button" aria-label="Хаах">×</button>
+      <div class="dialog-content">
+        <h2 id="forgot-password-title">Нууц үг сэргээх</h2>
+        <p>Бүртгэлтэй и-мэйл хаягаа оруулна уу.</p>
+        <form id="forgot-password-form">
+          <div class="form-field">
+            <label for="forgot-email">И-мэйл хаяг</label>
+            <input id="forgot-email" type="email" autocomplete="email" required placeholder="name@example.com">
+          </div>
+          <div class="dialog-actions">
+            <button class="outline-button" id="forgot-password-cancel" type="button">Буцах</button>
+            <button class="primary-button" id="forgot-password-submit" type="submit">Илгээх</button>
+          </div>
+          <p class="form-message" id="forgot-password-message" role="status" aria-live="polite"></p>
+        </form>
+      </div>
+    </section>
+  </div>
+
+  <div class="overlay" id="reset-password-dialog" hidden>
+    <section class="dialog-card" role="dialog" aria-modal="true" aria-labelledby="reset-password-title">
+      <button class="dialog-close" id="reset-password-close" type="button" aria-label="Хаах">×</button>
+      <div class="dialog-content">
+        <h2 id="reset-password-title">Шинэ нууц үг</h2>
+        <p>Дор хаяж 8 тэмдэгтийн шинэ нууц үг сонгоно уу.</p>
+        <form id="reset-password-form">
+          <div class="form-field">
+            <label for="reset-password">Нууц үг</label>
+            <input id="reset-password" type="password" autocomplete="new-password" minlength="8" maxlength="128" required>
+          </div>
+          <div class="form-field">
+            <label for="reset-password-confirm">Нууц үг давтах</label>
+            <input id="reset-password-confirm" type="password" autocomplete="new-password" minlength="8" maxlength="128" required>
+          </div>
+          <div class="dialog-actions">
+            <button class="outline-button" id="reset-password-cancel" type="button">Буцах</button>
+            <button class="primary-button" id="reset-password-submit" type="submit">Сэргээх</button>
+          </div>
+          <p class="form-message" id="reset-password-message" role="status" aria-live="polite"></p>
+        </form>
+      </div>
+    </section>
+  </div>
+
+  <div class="workspace" id="workspace-view" hidden>
+    <aside class="sidebar" id="sidebar">
+      <div class="brand"><span class="brand-mark" aria-hidden="true">K</span><span>KosenClub</span></div>
+      <p class="menu-label">ЦЭС</p>
+      <nav class="nav-list" aria-label="Үндсэн цэс">
+        <button class="nav-item" id="discover-nav" type="button" data-view="discover" aria-current="page"><span class="nav-icon" aria-hidden="true">⌕</span>Дугуйлан хайх</button>
+        <button class="nav-item" id="my-clubs-nav" type="button" data-view="my-clubs"><span class="nav-icon" aria-hidden="true">♧</span>Миний дугуйлан</button>
+        <button class="nav-item" id="people-nav" type="button" data-view="people"><span class="nav-icon" aria-hidden="true">♙</span>Гишүүд ба багш нар</button>
+        <button class="nav-item" type="button" data-view="schedule"><span class="nav-icon" aria-hidden="true">▦</span>Хуваарь</button>
+        <button class="nav-item" type="button" data-view="notifications"><span class="nav-icon" aria-hidden="true">♧</span>Мэдэгдэл<span class="nav-count">3</span></button>
+        <button class="nav-item" type="button" data-view="settings"><span class="nav-icon" aria-hidden="true">⚙</span>Тохиргоо</button>
+        <button class="nav-item" id="report-nav" type="button" data-view="report" hidden><span class="nav-icon" aria-hidden="true">▥</span>Тайлан</button>
+        <button class="nav-item" id="admin-nav" type="button" data-view="admin" hidden><span class="nav-icon" aria-hidden="true">✚</span><span id="admin-nav-label">Админ</span></button>
+      </nav>
+      <div class="profile">
+        <span class="avatar" id="profile-avatar">С</span>
+        <div class="profile-text">
+          <div class="profile-name" id="profile-name"></div>
+          <div class="profile-email" id="profile-email"></div>
+        </div>
+        <button class="logout-button" id="logout-button" type="button" aria-label="Гарах" title="Гарах">↪</button>
+      </div>
+    </aside>
+
+    <main class="main-panel">
+      <header class="topbar">
+        <button class="menu-toggle" id="menu-toggle" type="button" aria-label="Цэс нээх">☰</button>
+        <div class="mobile-brand" aria-label="KosenClub">
+          <span class="mobile-brand-mark" aria-hidden="true">K</span>
+          <span>KosenClub</span>
+        </div>
+        <div class="search-wrap" id="search-wrap">
+          <span class="search-icon" aria-hidden="true">⌕</span>
+          <input class="search-input" id="search-input" type="search" placeholder="Дугуйлан хайх..." aria-label="Дугуйлан хайх">
+        </div>
+        <span class="topbar-spacer"></span>
+        <div class="topbar-greeting">Тавтай морил,<strong id="topbar-name"></strong></div>
+        <span class="avatar" id="topbar-avatar" aria-hidden="true">С</span>
+      </header>
+
+      <div class="page-content">
+        <section id="clubs-page">
+          <div class="page-heading">
+            <div><h1 id="page-title">Дугуйлан хайх</h1><p id="page-subtitle">Сонирхлоо олж, шинэ зүйл эхлүүлээрэй.</p></div>
+            <span class="result-count" id="result-count"></span>
+          </div>
+          <div class="filter-chips" id="filter-chips" aria-label="Дугуйлангийн төрөл">
+            <button class="filter-chip" type="button" data-category="Бүгд" aria-pressed="true">Бүгд</button>
+            <button class="filter-chip" type="button" data-category="Технологи" aria-pressed="false">Технологи</button>
+            <button class="filter-chip" type="button" data-category="Урлаг" aria-pressed="false">Урлаг</button>
+            <button class="filter-chip" type="button" data-category="Спорт" aria-pressed="false">Спорт</button>
+            <button class="filter-chip" type="button" data-category="Хэл" aria-pressed="false">Хэл</button>
+            <button class="filter-chip" type="button" data-category="Бусад" aria-pressed="false">Бусад</button>
+          </div>
+          <div class="club-grid" id="club-grid"></div>
+        </section>
+
+        <section id="schedule-page" hidden>
+          <div class="page-heading"><div><h1>Хуваарь</h1><p>Дугуйлангийн удахгүй болох уулзалтууд.</p></div></div>
+          <div class="event-list" id="event-list"></div>
+        </section>
+
+        <section id="people-page" hidden>
+          <div class="page-heading"><div><h1>Гишүүд ба багш нар</h1><p>Сурагчдын нэр, эрх болон нэгдсэн дугуйланг харах.</p></div></div>
+          <div class="people-grid" id="people-grid"></div>
+        </section>
+
+        <section id="notifications-page" hidden>
+          <div class="page-heading"><div><h1>Мэдэгдэл</h1><p>Устгах мэдэгдлээ сонгоод арилгаарай.</p></div></div>
+          <div class="notification-toolbar" id="notification-toolbar" hidden>
+            <label class="notification-select-all">
+              <input id="select-all-notifications" type="checkbox">
+              <span>Бүгдийг сонгох</span>
+            </label>
+            <div class="notification-actions">
+              <span class="notification-selected-count" id="notification-selected-count">0 сонгосон</span>
+              <button class="notification-delete" id="delete-notifications" type="button" disabled>Сонгосныг устгах</button>
+            </div>
+          </div>
+          <div class="event-list" id="notification-list"></div>
+        </section>
+
+        <section id="settings-page" hidden>
+          <div class="page-heading"><div><h1>Тохиргоо</h1><p>Бүртгэл болон аппын тохиргоогоо удирдаарай.</p></div></div>
+          <div class="settings-grid">
+            <section class="settings-card">
+              <h2>Профайл</h2>
+              <p>Таны нэр дугуйлан болон хуваарьт харагдана.</p>
+              <form id="profile-form">
+                <div class="form-field">
+                  <label for="settings-name">Нэр</label>
+                  <input id="settings-name" name="name" type="text" autocomplete="name" minlength="2" required>
+                </div>
+                <div class="form-field">
+                  <label for="settings-email">И-мэйл хаяг</label>
+                  <input id="settings-email" name="email" type="email" readonly>
+                </div>
+                <div class="settings-actions">
+                  <p class="settings-feedback" id="profile-feedback" role="status" aria-live="polite"></p>
+                  <button class="primary-button settings-save" type="submit">Хадгалах</button>
+                </div>
+              </form>
+            </section>
+
+            <section class="settings-card">
+              <h2>Нууц үг солих</h2>
+              <p>Аюулгүй байдлын үүднээс одоогийн нууц үгээ оруулна уу.</p>
+              <form id="password-form">
+                <div class="form-field">
+                  <label for="current-password">Одоогийн нууц үг</label>
+                  <input id="current-password" name="currentPassword" type="password" autocomplete="current-password" required>
+                </div>
+                <div class="form-field">
+                  <label for="new-password">Шинэ нууц үг</label>
+                  <input id="new-password" name="newPassword" type="password" autocomplete="new-password" minlength="8" required>
+                </div>
+                <div class="form-field">
+                  <label for="confirm-password">Шинэ нууц үг давтах</label>
+                  <input id="confirm-password" name="confirmPassword" type="password" autocomplete="new-password" minlength="8" required>
+                </div>
+                <div class="settings-actions">
+                  <p class="settings-feedback" id="password-feedback" role="status" aria-live="polite"></p>
+                  <button class="primary-button settings-save" type="submit">Нууц үг солих</button>
+                </div>
+              </form>
+            </section>
+
+            <section class="settings-card">
+              <h2>Харагдах байдал</h2>
+              <p>Төхөөрөмж бүрт хадгалагдах загвараа сонгоно уу.</p>
+              <form id="preferences-form">
+                <div class="form-field">
+                  <label for="theme-choice">Загвар</label>
+                  <select id="theme-choice" name="theme">
+                    <option value="light">Цайвар</option>
+                    <option value="dark">Харанхуй</option>
+                  </select>
+                </div>
+                <label class="setting-toggle">
+                  <span><strong>Аппын мэдэгдэл</strong><small>Дугуйлангийн шинэ мэдээллийг харуулах</small></span>
+                  <input id="app-notifications" type="checkbox">
+                </label>
+                <label class="setting-toggle">
+                  <span><strong>Хуваарийн сануулга</strong><small>Удахгүй болох уулзалтыг мэдэгдэлд харуулах</small></span>
+                  <input id="schedule-reminders" type="checkbox">
+                </label>
+                <div class="settings-actions">
+                  <p class="settings-feedback" id="preferences-feedback" role="status" aria-live="polite"></p>
+                  <button class="primary-button settings-save" type="submit">Тохиргоо хадгалах</button>
+                </div>
+              </form>
+            </section>
+          </div>
+        </section>
+
+        <section id="report-page" hidden>
+          <div class="page-heading">
+            <div><h1>Тайлан</h1><p>KosenClub-н хэрэглэгч, дугуйлан, элсэлтийн тойм.</p></div>
+          </div>
+          <div class="report-grid" id="report-grid">
+            <article class="report-card"><span>Нийт хэрэглэгч</span><strong id="report-users">0</strong></article>
+            <article class="report-card"><span>Нийт дугуйлан</span><strong id="report-clubs">0</strong></article>
+            <article class="report-card"><span>Элсэлт нээлттэй</span><strong id="report-open-clubs">0</strong></article>
+            <article class="report-card"><span>Нэгдсэн гишүүд</span><strong id="report-memberships">0</strong></article>
+          </div>
+          <div class="report-detail-grid">
+            <section class="settings-card">
+              <h2>Хэрэглэгчийн эрхээр</h2>
+              <div class="report-list" id="report-users-by-role"></div>
+            </section>
+            <section class="settings-card">
+              <h2>Дугуйлангийн ангилалаар</h2>
+              <div class="report-list" id="report-categories"></div>
+            </section>
+            <section class="settings-card">
+              <h2>Гишүүн олон дугуйлангууд</h2>
+              <div class="report-list" id="report-club-memberships"></div>
+            </section>
+          </div>
+        </section>
+
+        <section id="admin-page" hidden>
+          <div class="page-heading"><div><h1 id="admin-page-title">Дугуйлан удирдах</h1><p id="admin-page-subtitle">Шинэ дугуйлан нэмбэл бүх хэрэглэгчийн хайлтанд харагдана.</p></div></div>
+          <div class="admin-grid">
+            <section class="settings-card" id="admin-create-card">
+              <h2>Шинэ дугуйлан нэмэх</h2>
+              <p>Дугуйлангийн мэдээллийг оруулж, нийтэд нээлттэй болгоно уу.</p>
+              <form id="admin-club-form">
+                <div class="admin-form-grid">
+                  <div class="form-field">
+                    <label for="club-name">Нэр</label>
+                    <input id="club-name" name="name" maxlength="120" required>
+                  </div>
+                  <div class="form-field">
+                    <label for="club-category">Төрөл</label>
+                    <select id="club-category" name="category" required>
+                      <option value="Технологи">Технологи</option>
+                      <option value="Урлаг">Урлаг</option>
+                      <option value="Спорт">Спорт</option>
+                      <option value="Хэл">Хэл</option>
+                      <option value="Бусад">Бусад</option>
+                    </select>
+                  </div>
+                  <div class="form-field">
+                    <label for="club-day">Өдөр</label>
+                    <input id="club-day" name="day" maxlength="120" placeholder="Жишээ: Лхагва" required>
+                  </div>
+                  <div class="form-field">
+                    <label for="club-time">Цаг</label>
+                    <input id="club-time" name="time" type="time" required>
+                  </div>
+                  <div class="form-field full-width">
+                    <label for="club-place">Байршил</label>
+                    <input id="club-place" name="place" maxlength="120" required>
+                  </div>
+                  <div class="form-field full-width">
+                    <label for="club-description">Тайлбар</label>
+                    <textarea id="club-description" name="description" maxlength="1000" required></textarea>
+                  </div>
+                  <div class="form-field full-width">
+                    <label for="club-accent">Картын өнгө</label>
+                    <input id="club-accent" name="accent" type="color" value="#5142e8" required>
+                  </div>
+                </div>
+                <label class="admin-inline"><input id="club-open" name="open" type="checkbox" checked><span>Элсэлт нээлттэй</span></label>
+                <div class="settings-actions">
+                  <p class="settings-feedback" id="admin-feedback" role="status" aria-live="polite"></p>
+                  <button class="primary-button settings-save" type="submit">Дугуйлан нэмэх</button>
+                </div>
+              </form>
+            </section>
+            <section class="settings-card">
+              <h2>Бүртгэлтэй дугуйлан</h2>
+              <p id="admin-club-count"></p>
+              <div class="admin-club-list" id="admin-club-list"></div>
+            </section>
+            <section class="settings-card admin-users-card" id="admin-users-card">
+              <h2>Хэрэглэгчийн эрх</h2>
+              <p>Хэрэглэгчийн эрхийг өөрчлөх эсвэл багшийн хүсэлтийг зөвшөөрнө үү.</p>
+              <div class="admin-user-list" id="admin-user-list"></div>
+            </section>
+          </div>
+        </section>
+      </div>
+    </main>
+    <nav class="mobile-bottom-nav" aria-label="Мобайл цэс">
+      <button class="mobile-nav-item" id="mobile-discover" type="button" data-view="discover" aria-current="page"><span aria-hidden="true">⌕</span><span>Хайх</span></button>
+      <button class="mobile-nav-item" id="mobile-my-clubs" type="button" data-view="my-clubs"><span aria-hidden="true">♧</span><span>Миний клуб</span></button>
+      <button class="mobile-nav-item" type="button" data-view="schedule"><span aria-hidden="true">▦</span><span>Хуваарь</span></button>
+      <button class="mobile-nav-item" type="button" data-view="notifications"><span aria-hidden="true">♢</span><span>Мэдэгдэл</span></button>
+      <button class="mobile-nav-item" id="mobile-report" type="button" data-view="report" hidden><span aria-hidden="true">▥</span><span>Тайлан</span></button>
+    </nav>
+  </div>
+
+  <div class="overlay" id="club-dialog" hidden>
+    <section class="dialog-card" role="dialog" aria-modal="true" aria-labelledby="dialog-title">
+      <button class="dialog-close" id="dialog-close" type="button" aria-label="Хаах">×</button>
+      <div class="dialog-cover" id="dialog-cover"><span class="club-letter" id="dialog-letter"></span></div>
+      <div class="dialog-content">
+        <h2 id="dialog-title"></h2>
+        <p id="dialog-description"></p>
+        <div class="dialog-details" id="dialog-details"></div>
+        <div class="dialog-actions">
+          <button class="outline-button" id="dialog-cancel" type="button">Хаах</button>
+          <button class="primary-button" id="membership-button" type="button"></button>
+        </div>
+        <p class="form-message" id="dialog-message" role="alert" aria-live="polite"></p>
+      </div>
+    </section>
+  </div>
+  <div class="overlay" id="notification-dialog" hidden>
+    <section class="dialog-card" role="dialog" aria-modal="true" aria-labelledby="notification-dialog-title">
+      <button class="dialog-close" id="notification-dialog-close" type="button" aria-label="Хаах">×</button>
+      <div class="dialog-content">
+        <span class="notice-dot" aria-hidden="true"></span>
+        <h2 id="notification-dialog-title"></h2>
+        <p id="notification-dialog-message"></p>
+        <p class="notification-dialog-date" id="notification-dialog-date"></p>
+      </div>
+    </section>
+  </div>
+  <div class="overlay" id="club-edit-dialog" hidden>
+        <section class="dialog-card is-scrollable" role="dialog" aria-modal="true" aria-labelledby="club-edit-title">
+          <button class="dialog-close" id="club-edit-close" type="button" aria-label="Хаах">×</button>
+          <div class="dialog-content">
+            <h2 id="club-edit-title">Дугуйлангийн мэдээлэл засах</h2>
+            <form id="club-edit-form">
+              <div class="admin-form-grid">
+                <div class="form-field">
+                  <label for="edit-club-name">Нэр</label>
+                  <input id="edit-club-name" name="name" maxlength="120" required>
+                </div>
+                <div class="form-field">
+                  <label for="edit-club-category">Төрөл</label>
+                  <select id="edit-club-category" name="category" required>
+                    <option value="Технологи">Технологи</option>
+                    <option value="Урлаг">Урлаг</option>
+                    <option value="Спорт">Спорт</option>
+                    <option value="Хэл">Хэл</option>
+                    <option value="Бусад">Бусад</option>
+                  </select>
+                </div>
+                <div class="form-field">
+                  <label for="edit-club-day">Өдөр</label>
+                  <input id="edit-club-day" name="day" maxlength="120" required>
+                </div>
+                <div class="form-field">
+                  <label for="edit-club-time">Цаг</label>
+                  <input id="edit-club-time" name="time" type="time" required>
+                </div>
+                <div class="form-field full-width">
+                  <label for="edit-club-place">Байршил</label>
+                  <input id="edit-club-place" name="place" maxlength="120" required>
+                </div>
+                <div class="form-field full-width">
+                  <label for="edit-club-description">Тайлбар</label>
+                  <textarea id="edit-club-description" name="description" maxlength="1000" required></textarea>
+                </div>
+                <div class="form-field full-width">
+                  <label for="edit-club-accent">Картын өнгө</label>
+                  <input id="edit-club-accent" name="accent" type="color" required>
+                </div>
+              </div>
+              <label class="admin-inline"><input id="edit-club-open" name="open" type="checkbox"><span>Элсэлт нээлттэй</span></label>
+              <div class="settings-actions">
+                <p class="settings-feedback" id="club-edit-feedback" role="status" aria-live="polite"></p>
+                <button class="primary-button settings-save" type="submit">Хадгалах</button>
+              </div>
+            </form>
+          </div>
+        </section>
+      </div>
+      <div class="overlay" id="club-members-dialog" hidden>
+        <section class="dialog-card is-scrollable" role="dialog" aria-modal="true" aria-labelledby="club-members-title">
+          <button class="dialog-close" id="club-members-close" type="button" aria-label="Хаах">×</button>
+          <div class="dialog-content">
+            <h2 id="club-members-title">Дугуйлангийн гишүүд</h2>
+            <p id="club-members-count"></p>
+            <div class="club-member-list" id="club-member-list"></div>
+            <p class="settings-feedback" id="club-members-feedback" role="status" aria-live="polite"></p>
+          </div>
+        </section>
+      </div>
+  <div class="overlay" id="teacher-assignment-dialog" hidden>
+    <section class="dialog-card is-scrollable" role="dialog" aria-modal="true" aria-labelledby="teacher-assignment-title">
+      <button class="dialog-close" id="teacher-assignment-close" type="button" aria-label="Хаах">×</button>
+      <div class="dialog-content">
+        <h2 id="teacher-assignment-title">Багш томилох</h2>
+        <p>Энэ дугуйланг удирдах багш нарыг сонгоно уу.</p>
+        <div class="club-member-list" id="teacher-assignment-list"></div>
+        <div class="settings-actions">
+          <p class="settings-feedback" id="teacher-assignment-feedback" role="status" aria-live="polite"></p>
+          <button class="primary-button settings-save" id="teacher-assignment-save" type="button">Хадгалах</button>
+        </div>
+      </div>
+    </section>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <script>
+    let clubs = [];
+
+    const form = document.querySelector('#auth-form');
+    const authScreen = document.querySelector('#auth-screen');
+    const workspace = document.querySelector('#workspace-view');
+    const sidebar = document.querySelector('#sidebar');
+    const authMessage = document.querySelector('#message');
+    const submitButton = document.querySelector('#submit-button');
+    const nameInput = document.querySelector('#name');
+    const emailInput = document.querySelector('#email');
+    const passwordInput = document.querySelector('#password');
+    const roleInput = document.querySelector('#account-role');
+    const clubGrid = document.querySelector('#club-grid');
+    const searchInput = document.querySelector('#search-input');
+    const dialog = document.querySelector('#club-dialog');
+    const dialogMessage = document.querySelector('#dialog-message');
+    let mode = 'login';
+    let activeView = 'discover';
+    let activeCategory = 'Бүгд';
+    let activeClub = null;
+    let currentUser = null;
+    let isAdmin = false;
+    let canModerateClubs = false;
+    let assignedClubs = [];
+    let activeModeratedClub = null;
+    let clubMembers = [];
+    let assignmentClubId = null;
+    let settings = { theme: 'light', appNotifications: true, scheduleReminders: true };
+    let memberships = new Set();
+    let notifications = [];
+    const selectedNotificationIds = new Set();
+    let signupClubOptionsLoaded = false;
+    let signupClubOptionsLoading = false;
+    let toastTimer;
+
+    function setMode(nextMode) {
+      mode = nextMode;
+      const signingUp = mode === 'signup';
+      document.querySelector('#name-field').hidden = !signingUp;
+      document.querySelector('#remember-row').hidden = signingUp;
+      document.querySelector('#forgot-password-row').hidden = signingUp;
+      nameInput.disabled = !signingUp;
+      nameInput.required = signingUp;
+      passwordInput.autocomplete = signingUp ? 'new-password' : 'current-password';
+      document.querySelector('#login-tab').setAttribute('aria-selected', String(!signingUp));
+      document.querySelector('#signup-tab').setAttribute('aria-selected', String(signingUp));
+      document.querySelector('#form-title').textContent = signingUp ? 'Бүртгэл үүсгэх' : 'Тавтай морил';
+      document.querySelector('#form-subtitle').textContent = signingUp
+        ? 'KosenClub-д бүртгүүлж, дугуйланд нэгдээрэй.'
+        : 'Дугуйлангаа хайж, сонирхлоо хөгжүүлээрэй.';
+      submitButton.textContent = signingUp ? 'Бүртгүүлэх' : 'Нэвтрэх';
+      emailInput.autocomplete = signingUp ? 'email' : 'username';
+      document.querySelector('#role-label').textContent = signingUp ? 'Бүртгэлийн төрөл' : 'Та хэн бэ?';
+      authMessage.textContent = '';
+      updateTeacherClubField();
+    }
+
+    function updateTeacherClubField() {
+      const field = document.querySelector('#teacher-clubs-field');
+      const visible = mode === 'signup' && roleInput.value === 'teacher';
+      field.hidden = !visible;
+      if (visible) void loadTeacherSignupClubs();
+    }
+
+    function closeForgotPasswordDialog() {
+      document.querySelector('#forgot-password-dialog').hidden = true;
+      document.querySelector('#forgot-password-message').textContent = '';
+    }
+
+    function closeResetPasswordDialog() {
+      document.querySelector('#reset-password-dialog').hidden = true;
+      document.querySelector('#reset-password-message').textContent = '';
+      const url = new URL(window.location.href);
+      url.searchParams.delete('reset');
+      window.history.replaceState({}, '', url);
+    }
+
+    async function loadTeacherSignupClubs() {
+      if (signupClubOptionsLoaded || signupClubOptionsLoading) return;
+      signupClubOptionsLoading = true;
+      const list = document.querySelector('#teacher-club-options');
+      try {
+        const result = await request('/api/public/clubs');
+        for (const club of result.clubs) {
+          const label = document.createElement('label');
+          label.className = 'teacher-club-choice';
+          const checkbox = document.createElement('input');
+          checkbox.type = 'checkbox';
+          checkbox.name = 'moderatorClubIds';
+          checkbox.value = club.id;
+          const name = document.createElement('span');
+          name.textContent = club.name;
+          label.append(checkbox, name);
+          list.append(label);
+        }
+        signupClubOptionsLoaded = true;
+      } catch (error) {
+        authMessage.textContent = error.message;
+      } finally {
+        signupClubOptionsLoading = false;
+      }
+    }
+
+    async function request(url, options = {}) {
+      let response;
+      try {
+        response = await fetch(url, { credentials: 'same-origin', ...options });
+      } catch {
+        throw new Error('Сервертэй холбогдож чадсангүй. Дахин оролдоно уу.');
+      }
+      let result;
+      const contentType = response.headers.get('content-type') || '';
+      try {
+        result = contentType.includes('application/json')
+          ? await response.json()
+          : { error: await response.text() };
+      } catch {
+        throw new Error('Серверийн хариу буруу форматтай байна.');
+      }
+      if (!response.ok) throw new Error(result.error || 'Алдаа гарлаа. Дахин оролдоно уу.');
+      return result;
+    }
+
+    function setFeedback(element, text, isError = false) {
+      element.textContent = text;
+      element.classList.toggle('error', isError);
+    }
+
+    function applySettings() {
+      document.body.dataset.theme = settings.theme;
+      document.querySelector('#theme-choice').value = settings.theme;
+      document.querySelector('#app-notifications').checked = settings.appNotifications;
+      document.querySelector('#schedule-reminders').checked = settings.scheduleReminders;
+      if (!settings.appNotifications) {
+        document.querySelector('.nav-count').hidden = true;
+      }
+    }
+
+    function showToast(text) {
+      const toast = document.querySelector('#toast');
+      toast.textContent = text;
+      toast.hidden = false;
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => { toast.hidden = true; }, 3200);
+    }
+
+    async function enterWorkspace(user) {
+      currentUser = user;
+      authScreen.hidden = true;
+      workspace.hidden = false;
+      document.querySelector('#profile-name').textContent = user.name;
+      document.querySelector('#profile-email').textContent = user.email;
+      document.querySelector('#topbar-name').textContent = user.name.split(/\s+/)[0];
+      const initial = Array.from(user.name.trim())[0] || 'С';
+      document.querySelector('#profile-avatar').textContent = initial;
+      document.querySelector('#topbar-avatar').textContent = initial;
+      document.querySelector('#settings-name').value = user.name;
+      document.querySelector('#settings-email').value = user.email;
+      isAdmin = user.isAdmin === true;
+      canModerateClubs = isAdmin || user.role === 'teacher';
+      const hideMyClubs = isAdmin || user.role === 'teacher';
+      document.querySelector('#my-clubs-nav').hidden = hideMyClubs;
+      document.querySelector('#mobile-my-clubs').hidden = hideMyClubs;
+      document.querySelector('#discover-nav').hidden = user.role === 'teacher';
+      document.querySelector('#mobile-discover').hidden = user.role === 'teacher';
+      document.querySelector('#people-nav').hidden = user.role === 'teacher';
+      document.querySelector('#report-nav').hidden = !isAdmin;
+      document.querySelector('#mobile-report').hidden = !isAdmin;
+      document.querySelector('.admin-grid').classList.toggle('moderator-view', !isAdmin);
+      document.querySelector('#admin-nav').hidden = !canModerateClubs;
+      document.querySelector('#admin-nav-label').textContent = user.role === 'teacher' ? 'Модератор' : 'Админ';
+      document.querySelector('#admin-create-card').hidden = !isAdmin;
+      document.querySelector('#admin-users-card').hidden = !isAdmin;
+      document.querySelector('#admin-page-title').textContent = user.role === 'teacher' ? 'Дугуйлангийн модератор' : 'Дугуйлан удирдах';
+      document.querySelector('#admin-page-subtitle').textContent = user.role === 'teacher'
+        ? 'Танд томилогдсон дугуйлангийн мэдээлэл болон гишүүдийг удирдана.'
+        : 'Дугуйлан нэмэх, мэдээлэл болон гишүүдийг удирдана.';
+      try {
+        const result = await request('/api/clubs');
+        clubs = result.clubs;
+      } catch (error) {
+        showToast(error.message);
+      }
+      assignedClubs = [];
+      if (user.role === 'teacher') {
+        try {
+          assignedClubs = (await request('/api/teacher/clubs')).clubs;
+        } catch (error) {
+          showToast(error.message);
+        }
+      }
+      try {
+        const result = await request('/api/memberships');
+        memberships = new Set(result.memberships);
+      } catch (error) {
+        showToast(error.message);
+      }
+      try {
+        const result = await request('/api/settings');
+        settings = result.settings;
+        applySettings();
+      } catch (error) {
+        showToast(error.message);
+      }
+      changeView(user.role === 'teacher' ? 'schedule' : 'discover');
+    }
+
+    function visibleClubs() {
+      const search = searchInput.value.trim().toLocaleLowerCase('mn');
+      return clubs.filter((club) => {
+        const categoryMatches = activeCategory === 'Бүгд' || club.category === activeCategory;
+        const viewMatches = activeView !== 'my-clubs' || memberships.has(club.id);
+        const searchMatches = `${club.name} ${club.category} ${club.day} ${club.place}`.toLocaleLowerCase('mn').includes(search);
+        return categoryMatches && viewMatches && searchMatches;
+      });
+    }
+
+    function renderClubs() {
+      const filtered = visibleClubs();
+      document.querySelector('#result-count').textContent = `${filtered.length} дугуйлан`;
+      clubGrid.innerHTML = '';
+      if (!filtered.length) {
+        const empty = document.createElement('div');
+        empty.className = 'empty-state';
+        empty.textContent = activeView === 'my-clubs'
+          ? 'Та одоогоор дугуйланд нэгдээгүй байна. Дугуйлан хайж сонирхоорой.'
+          : 'Тохирох дугуйлан олдсонгүй. Хайлтын үгээ өөрчлөөд үзээрэй.';
+        clubGrid.append(empty);
+        return;
+      }
+
+      for (const club of filtered) {
+        const joined = memberships.has(club.id);
+        const card = document.createElement('article');
+        card.className = 'club-card';
+        card.innerHTML = `
+          <div class="club-cover" style="background:${club.accent}"><span class="club-letter">${club.letter}</span></div>
+          <div class="club-body">
+            <h2 class="club-title"></h2>
+            <p class="club-meta"></p>
+            <div class="club-footer">
+              <span class="status-pill ${joined ? 'joined' : club.open ? '' : 'full'}">${joined ? 'Миний дугуйлан' : club.open ? 'Элсэлт нээлттэй' : 'Дүүрсэн'}</span>
+              <button class="outline-button" type="button" data-club-id="${club.id}">Дэлгэрэнгүй</button>
+            </div>
+          </div>`;
+        card.querySelector('.club-title').textContent = club.name;
+        card.querySelector('.club-meta').textContent = `${club.day} · ${club.place} · ${club.time}`;
+        clubGrid.append(card);
+      }
+    }
+
+    function changeView(view) {
+      activeView = view;
+      sidebar.classList.remove('open');
+      document.querySelectorAll('.nav-item').forEach((item) => {
+        if (item.dataset.view === view) item.setAttribute('aria-current', 'page');
+        else item.removeAttribute('aria-current');
+      });
+      document.querySelectorAll('.mobile-nav-item').forEach((item) => {
+        if (item.dataset.view === view) item.setAttribute('aria-current', 'page');
+        else item.removeAttribute('aria-current');
+      });
+      const clubsPage = document.querySelector('#clubs-page');
+      const schedulePage = document.querySelector('#schedule-page');
+      const peoplePage = document.querySelector('#people-page');
+      const notificationsPage = document.querySelector('#notifications-page');
+      const settingsPage = document.querySelector('#settings-page');
+      const reportPage = document.querySelector('#report-page');
+      const adminPage = document.querySelector('#admin-page');
+      const searchWrap = document.querySelector('#search-wrap');
+      const filters = document.querySelector('#filter-chips');
+      clubsPage.hidden = !['discover', 'my-clubs'].includes(view);
+      schedulePage.hidden = view !== 'schedule';
+      peoplePage.hidden = view !== 'people';
+      notificationsPage.hidden = view !== 'notifications';
+      settingsPage.hidden = view !== 'settings';
+      reportPage.hidden = view !== 'report' || !isAdmin;
+      adminPage.hidden = view !== 'admin' || !canModerateClubs;
+      searchWrap.hidden = !['discover', 'my-clubs'].includes(view);
+      filters.hidden = !['discover', 'my-clubs'].includes(view);
+      if (view === 'discover') {
+        document.querySelector('#page-title').textContent = 'Дугуйлан хайх';
+        document.querySelector('#page-subtitle').textContent = 'Сонирхлоо олж, шинэ зүйл эхлүүлээрэй.';
+      } else if (view === 'my-clubs') {
+        document.querySelector('#page-title').textContent = 'Миний дугуйлан';
+        document.querySelector('#page-subtitle').textContent = 'Таны нэгдсэн дугуйлангууд.';
+      } else if (view === 'schedule') {
+        renderSchedule();
+      } else if (view === 'people') {
+        void renderPeople();
+      } else if (view === 'notifications') {
+        void renderNotifications();
+      } else if (view === 'report' && isAdmin) {
+        void renderReport();
+      } else if (view === 'admin' && canModerateClubs) {
+        renderAdminClubs();
+        if (isAdmin) void renderAdminUsers();
+      }
+      if (['discover', 'my-clubs'].includes(view)) renderClubs();
+    }
+
+    async function renderReport() {
+      try {
+        const result = await request('/api/admin/report');
+        const { totals, categories, clubMemberships } = result;
+        document.querySelector('#report-users').textContent = totals.users;
+        document.querySelector('#report-clubs').textContent = totals.clubs;
+        document.querySelector('#report-open-clubs').textContent = totals.openClubs;
+        document.querySelector('#report-memberships').textContent = totals.memberships;
+
+        const roleList = [
+          ['Сурагч', totals.students],
+          ['Багш', totals.teachers],
+          ['Админ', totals.admins],
+        ];
+        document.querySelector('#report-users-by-role').innerHTML = roleList.map(([label, count]) =>
+          `<div class="report-row"><span>${label}</span><strong>${count}</strong></div>`
+        ).join('');
+        document.querySelector('#report-categories').innerHTML = categories.map((item) =>
+          `<div class="report-row"><span>${item.category}</span><strong>${item.count}</strong></div>`
+        ).join('');
+        document.querySelector('#report-club-memberships').innerHTML = clubMemberships.map((item) =>
+          `<div class="report-row"><span>${item.name}</span><strong>${item.count} гишүүн</strong></div>`
+        ).join('');
+      } catch (error) {
+        showToast(error.message);
+      }
+    }
+
+    function renderSchedule() {
+      const events = clubs.filter((club) => memberships.has(club.id));
+      const list = document.querySelector('#event-list');
+      list.innerHTML = '';
+      if (!events.length) {
+        const empty = document.createElement('div');
+        empty.className = 'empty-state';
+        empty.textContent = 'Хуваарь харахын тулд эхлээд дугуйланд нэгдээрэй.';
+        list.append(empty);
+        return;
+      }
+      for (const club of events) {
+        const item = document.createElement('article');
+        item.className = 'event-card';
+        item.innerHTML = `<span class="event-date"><strong>${club.time}</strong>${club.day}</span><div class="event-info"><strong></strong><span></span></div>`;
+        item.querySelector('.event-info strong').textContent = club.name;
+        item.querySelector('.event-info span').textContent = club.place;
+        list.append(item);
+      }
+    }
+
+    async function renderPeople() {
+      const list = document.querySelector('#people-grid');
+      list.innerHTML = '';
+      try {
+        const result = await request('/api/directory');
+        if (!result.users.length) {
+          const empty = document.createElement('div');
+          empty.className = 'empty-state';
+          empty.textContent = 'Одоогоор харах гишүүн алга.';
+          list.append(empty);
+          return;
+        }
+        for (const person of result.users) {
+          const card = document.createElement('article');
+          card.className = 'person-card';
+          card.innerHTML = '<strong></strong><span class="person-role"></span><small></small>';
+          card.querySelector('strong').textContent = person.name;
+          card.querySelector('.person-role').textContent = person.role === 'teacher' ? 'Багш' : 'Сурагч';
+          card.querySelector('small').textContent = person.clubs.length
+            ? `Дугуйлан: ${person.clubs.join(', ')}`
+            : 'Дугуйланд хараахан нэгдээгүй.';
+          list.append(card);
+        }
+      } catch (error) {
+        const failed = document.createElement('div');
+        failed.className = 'empty-state';
+        failed.textContent = error.message || 'Гишүүдийн мэдээлэл ачаалж чадсангүй.';
+        list.append(failed);
+      }
+    }
+
+    function updateNotificationSelection() {
+      const visibleCheckboxes = [...document.querySelectorAll('.notification-checkbox')];
+      const selectedCount = selectedNotificationIds.size;
+      document.querySelector('#notification-selected-count').textContent = `${selectedCount} сонгосон`;
+      document.querySelector('#delete-notifications').disabled = selectedCount === 0;
+      const selectAll = document.querySelector('#select-all-notifications');
+      selectAll.checked = visibleCheckboxes.length > 0 && visibleCheckboxes.every((checkbox) => checkbox.checked);
+      selectAll.indeterminate = visibleCheckboxes.some((checkbox) => checkbox.checked) && !selectAll.checked;
+    }
+
+    async function renderNotifications() {
+      const list = document.querySelector('#notification-list');
+      const toolbar = document.querySelector('#notification-toolbar');
+      list.innerHTML = '';
+      selectedNotificationIds.clear();
+      document.querySelector('#select-all-notifications').checked = false;
+      toolbar.hidden = true;
+      if (!settings.appNotifications) {
+        const disabled = document.createElement('div');
+        disabled.className = 'notification-empty';
+        disabled.textContent = 'Мэдэгдлийг тохиргооноос унтраасан байна.';
+        list.append(disabled);
+        document.querySelector('.nav-count').hidden = true;
+        return;
+      }
+
+      let result;
+      try {
+        result = await request('/api/notifications');
+      } catch (error) {
+        const failed = document.createElement('div');
+        failed.className = 'notification-empty';
+        failed.textContent = error.message || 'Мэдэгдэл ачаалж чадсангүй.';
+        list.append(failed);
+        return;
+      }
+      notifications = result.notifications;
+      const count = result.unreadCount;
+      const badge = document.querySelector('.nav-count');
+      badge.textContent = count > 99 ? '99+' : String(count);
+      badge.hidden = count === 0;
+      if (!notifications.length) {
+        const empty = document.createElement('div');
+        empty.className = 'notification-empty';
+        empty.textContent = 'Одоогоор мэдэгдэл алга.';
+        list.append(empty);
+        return;
+      }
+
+      toolbar.hidden = false;
+      for (const notification of notifications) {
+        const item = document.createElement('article');
+        item.className = 'notice-card';
+        item.innerHTML = '<label class="notification-select"><input class="notification-checkbox" type="checkbox" aria-label="Мэдэгдэл сонгох"></label><span class="notice-dot" aria-hidden="true"></span><button class="notice-open" type="button"><span class="notice-copy"><strong></strong><p></p><small></small></span></button>';
+        const checkbox = item.querySelector('.notification-checkbox');
+        checkbox.dataset.notificationId = notification.id;
+        checkbox.checked = selectedNotificationIds.has(notification.id);
+        item.classList.toggle('is-selected', checkbox.checked);
+        const openButton = item.querySelector('.notice-open');
+        openButton.dataset.notificationId = notification.id;
+        openButton.querySelector('strong').textContent = notification.title;
+        openButton.querySelector('p').textContent = notification.message;
+        openButton.querySelector('small').textContent = new Date(`${notification.created_at.replace(' ', 'T')}Z`).toLocaleString('mn-MN');
+        list.append(item);
+      }
+      updateNotificationSelection();
+    }
+
+    function renderAdminClubs() {
+      const list = document.querySelector('#admin-club-list');
+      list.innerHTML = '';
+      const manageableClubs = isAdmin ? clubs : assignedClubs;
+      document.querySelector('#admin-club-count').textContent = `${manageableClubs.length} дугуйлан`;
+      if (!manageableClubs.length) {
+        const empty = document.createElement('div');
+        empty.className = 'empty-state';
+        empty.textContent = isAdmin ? 'Бүртгэлтэй дугуйлан алга.' : 'Танд одоогоор дугуйлан томилоогүй байна.';
+        list.append(empty);
+        return;
+      }
+      for (const club of manageableClubs) {
+        const row = document.createElement('article');
+        row.className = 'admin-club-row';
+        row.dataset.clubId = club.id;
+        row.innerHTML = `<span class="admin-club-color"></span><span class="admin-club-copy"><strong></strong><small></small></span><span class="status-pill"></span><div class="admin-club-actions"><button type="button" data-club-action="edit">Засах</button><button type="button" data-club-action="members">Гишүүд</button>${isAdmin ? '<button type="button" data-club-action="assign">Багш томилох</button>' : ''}</div>`;
+        row.querySelector('.admin-club-color').style.background = club.accent;
+        row.querySelector('.admin-club-copy strong').textContent = club.name;
+        row.querySelector('.admin-club-copy small').textContent = `${club.category} · ${club.day} ${club.time} · ${club.place}`;
+        const status = row.querySelector('.status-pill');
+        status.textContent = club.open ? 'Нээлттэй' : 'Хаалттай';
+        status.classList.toggle('full', !club.open);
+        list.append(row);
+      }
+    }
+
+    async function renderAdminUsers() {
+      const list = document.querySelector('#admin-user-list');
+      list.innerHTML = '';
+      try {
+        const result = await request('/api/admin/users');
+        for (const user of result.users) {
+          const row = document.createElement('article');
+          row.className = 'admin-user-row';
+          row.dataset.userId = user.id;
+          row.innerHTML = '<span class="admin-user-copy"><strong></strong><small class="user-details"></small></span><select aria-label="Хэрэглэгчийн эрх"><option value="student">Сурагч</option><option value="teacher">Багш</option><option value="admin">Админ</option></select><button class="outline-button" type="button" data-save-role>Хадгалах</button>';
+          row.querySelector('strong').textContent = user.name;
+          const formatDate = (value) => value
+            ? new Date(`${value.replace(' ', 'T')}Z`).toLocaleString('mn-MN')
+            : 'Бүртгэгдээгүй';
+          const details = [
+            user.email,
+            `Эрх: ${user.role === 'admin' ? 'Админ' : user.role === 'teacher' ? 'Багш' : 'Сурагч'}${user.requestedRole === 'teacher' ? ' (Багшийн хүсэлт)' : ''}`,
+            ...(user.requestedRole === 'teacher' ? [`Хүссэн модератор дугуйлан: ${user.requestedClubs.map((club) => club.name).join(', ') || 'байхгүй'}`] : []),
+            `Бүртгүүлсэн: ${formatDate(user.createdAt)}`,
+            `Сүүлд нэвтэрсэн: ${user.lastLoginAt ? formatDate(user.lastLoginAt) : 'Одоогоор нэвтрээгүй'}`,
+            `Дугуйлан: ${user.clubs.length ? user.clubs.join(', ') : 'байхгүй'}`,
+            ...(user.role === 'teacher' ? [`Модератор: ${user.moderatingClubs.length ? user.moderatingClubs.join(', ') : 'томилоогүй'}`] : []),
+          ];
+          row.querySelector('.user-details').textContent = details.join(' · ');
+          const roleSelect = row.querySelector('select');
+          roleSelect.value = user.requestedRole === 'teacher' ? 'teacher' : user.role;
+          roleSelect.disabled = user.isProtected || user.id === currentUser.id;
+          const saveRoleButton = row.querySelector('[data-save-role]');
+          saveRoleButton.disabled = roleSelect.disabled;
+          const updateRoleAction = () => {
+            saveRoleButton.textContent = user.requestedRole === 'teacher' && roleSelect.value === 'teacher'
+              ? 'Зөвшөөрөх хүсэлт'
+              : 'Хадгалах';
+          };
+          roleSelect.addEventListener('change', updateRoleAction);
+          updateRoleAction();
+          list.append(row);
+        }
+      } catch (error) {
+        const message = document.createElement('div');
+        message.className = 'empty-state';
+        message.textContent = error.message || 'Хэрэглэгчдийн жагсаалтыг ачаалж чадсангүй.';
+        list.append(message);
+      }
+    }
+
+    async function openTeacherAssignments(club) {
+      assignmentClubId = club.id;
+      document.querySelector('#teacher-assignment-title').textContent = `${club.name} — багш томилох`;
+      const list = document.querySelector('#teacher-assignment-list');
+      list.innerHTML = '';
+      setFeedback(document.querySelector('#teacher-assignment-feedback'), '');
+      document.querySelector('#teacher-assignment-dialog').hidden = false;
+      try {
+        const result = await request(`/api/admin/clubs/${encodeURIComponent(club.id)}/teachers`);
+        if (!result.teachers.length) {
+          const empty = document.createElement('div');
+          empty.className = 'empty-state';
+          empty.textContent = 'Багшийн эрхтэй хэрэглэгч алга. Эхлээд хэрэглэгчийн эрхээс багшаар батална уу.';
+          list.append(empty);
+          return;
+        }
+        for (const teacher of result.teachers) {
+          const label = document.createElement('label');
+          label.className = 'admin-inline';
+          const checkbox = document.createElement('input');
+          checkbox.type = 'checkbox';
+          checkbox.value = teacher.id;
+          checkbox.checked = teacher.assigned;
+          const text = document.createElement('span');
+          text.textContent = `${teacher.name} (${teacher.email})`;
+          label.append(checkbox, text);
+          list.append(label);
+        }
+      } catch (error) {
+        setFeedback(document.querySelector('#teacher-assignment-feedback'), error.message, true);
+      }
+    }
+
+    function closeTeacherAssignments() {
+      document.querySelector('#teacher-assignment-dialog').hidden = true;
+      assignmentClubId = null;
+    }
+
+    function openClubEditor(club) {
+      activeModeratedClub = club;
+      const form = document.querySelector('#club-edit-form');
+      form.elements.name.value = club.name;
+      form.elements.category.value = club.category;
+      form.elements.day.value = club.day;
+      form.elements.time.value = club.time;
+      form.elements.place.value = club.place;
+      form.elements.description.value = club.description;
+      form.elements.accent.value = club.accent;
+      form.elements.open.checked = club.open;
+      setFeedback(document.querySelector('#club-edit-feedback'), '');
+      document.querySelector('#club-edit-dialog').hidden = false;
+      document.querySelector('#edit-club-name').focus();
+    }
+
+    function closeClubEditor() {
+      document.querySelector('#club-edit-dialog').hidden = true;
+      activeModeratedClub = null;
+    }
+
+    function renderClubMembers() {
+      const list = document.querySelector('#club-member-list');
+      const count = document.querySelector('#club-members-count');
+      list.innerHTML = '';
+      count.textContent = `${clubMembers.length} гишүүн`;
+      if (!clubMembers.length) {
+        const empty = document.createElement('div');
+        empty.className = 'empty-state';
+        empty.textContent = 'Энэ дугуйланд одоогоор гишүүн байхгүй.';
+        list.append(empty);
+        return;
+      }
+      for (const member of clubMembers) {
+        const row = document.createElement('article');
+        row.className = 'club-member-row';
+        row.innerHTML = '<span class="club-member-copy"><strong></strong><small></small></span><button type="button">Хасах</button>';
+        row.querySelector('strong').textContent = member.name;
+        row.querySelector('small').textContent = `${member.role === 'teacher' ? 'Багш' : member.role === 'admin' ? 'Админ' : 'Сурагч'} · ${member.email} · ${new Date(`${member.joined_at.replace(' ', 'T')}Z`).toLocaleDateString('mn-MN')}`;
+        const removeButton = row.querySelector('button');
+        removeButton.dataset.memberId = member.id;
+        removeButton.setAttribute('aria-label', `${member.name} гишүүнийг хасах`);
+        list.append(row);
+      }
+    }
+
+    async function openClubMembers(club) {
+      activeModeratedClub = club;
+      clubMembers = [];
+      document.querySelector('#club-members-title').textContent = `${club.name} — гишүүд`;
+      document.querySelector('#club-member-list').innerHTML = '';
+      document.querySelector('#club-members-count').textContent = 'Ачаалж байна...';
+      setFeedback(document.querySelector('#club-members-feedback'), '');
+      document.querySelector('#club-members-dialog').hidden = false;
+      try {
+        const result = await request(`/api/clubs/${encodeURIComponent(club.id)}/members`);
+        clubMembers = result.members;
+        renderClubMembers();
+      } catch (error) {
+        document.querySelector('#club-members-count').textContent = '';
+        setFeedback(document.querySelector('#club-members-feedback'), error.message, true);
+      }
+      document.querySelector('#club-members-close').focus();
+    }
+
+    function closeClubMembers() {
+      document.querySelector('#club-members-dialog').hidden = true;
+      activeModeratedClub = null;
+    }
+
+    function openNotification(notification) {
+      document.querySelector('#notification-dialog-title').textContent = notification.title;
+      document.querySelector('#notification-dialog-message').textContent = notification.message;
+      document.querySelector('#notification-dialog-date').textContent =
+        new Date(`${notification.created_at.replace(' ', 'T')}Z`).toLocaleString('mn-MN');
+      document.querySelector('#notification-dialog').hidden = false;
+      document.querySelector('#notification-dialog-close').focus();
+    }
+
+    function closeNotificationDialog() {
+      document.querySelector('#notification-dialog').hidden = true;
+    }
+
+    function teacherModeratesClub(clubId) {
+      return currentUser?.role === 'teacher' && assignedClubs.some((club) => club.id === clubId);
+    }
+
+    function openClub(clubId) {
+      activeClub = clubs.find((club) => club.id === clubId);
+      if (!activeClub) return;
+      const isModerator = teacherModeratesClub(clubId);
+      const isTeacher = currentUser?.role === 'teacher';
+      document.querySelector('#dialog-cover').style.background = activeClub.accent;
+      document.querySelector('#dialog-letter').textContent = activeClub.letter;
+      document.querySelector('#dialog-title').textContent = activeClub.name;
+      document.querySelector('#dialog-description').textContent = activeClub.description;
+      document.querySelector('#dialog-details').textContent = `Хуваарь: ${activeClub.day}, ${activeClub.time} · Байршил: ${activeClub.place}`;
+      document.querySelector('#membership-button').textContent = isTeacher
+        ? isModerator ? 'Модератороор томилогдсон' : 'Багш элсэх боломжгүй'
+        : memberships.has(clubId) ? 'Дугуйлангаас гарах' : 'Элсэх хүсэлт илгээх';
+      document.querySelector('#membership-button').disabled = isTeacher || (!memberships.has(clubId) && !activeClub.open);
+      dialogMessage.textContent = isTeacher
+        ? isModerator
+          ? 'Та энэ дугуйлангийн модератор тул гишүүнээр элсэх боломжгүй.'
+          : 'Багш нар дугуйланд гишүүнээр элсэхгүй, зөвхөн модератороор ажиллана.'
+        : !activeClub.open && !memberships.has(clubId) ? 'Одоогоор элсэлт хаалттай байна.' : '';
+      dialog.hidden = false;
+      document.querySelector('#dialog-close').focus();
+    }
+
+    function closeDialog() {
+      dialog.hidden = true;
+      activeClub = null;
+      dialogMessage.textContent = '';
+    }
+
+    document.querySelector('#login-tab').addEventListener('click', () => setMode('login'));
+    document.querySelector('#signup-tab').addEventListener('click', () => setMode('signup'));
+    document.querySelector('#forgot-password-button').addEventListener('click', () => {
+      document.querySelector('#forgot-password-dialog').hidden = false;
+      document.querySelector('#forgot-email').value = emailInput.value;
+      document.querySelector('#forgot-email').focus();
+    });
+    ['#forgot-password-close', '#forgot-password-cancel'].forEach((selector) => {
+      document.querySelector(selector).addEventListener('click', closeForgotPasswordDialog);
+    });
+    ['#reset-password-close', '#reset-password-cancel'].forEach((selector) => {
+      document.querySelector(selector).addEventListener('click', closeResetPasswordDialog);
+    });
+    document.querySelector('#forgot-password-form').addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const button = document.querySelector('#forgot-password-submit');
+      const message = document.querySelector('#forgot-password-message');
+      button.disabled = true;
+      message.textContent = '';
+      try {
+        const result = await request('/api/password-reset/request', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email: document.querySelector('#forgot-email').value }),
+        });
+        message.textContent = result.message;
+      } catch (error) {
+        message.textContent = error.message;
+      } finally {
+        button.disabled = false;
+      }
+    });
+    document.querySelector('#reset-password-form').addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const password = document.querySelector('#reset-password').value;
+      const confirmPassword = document.querySelector('#reset-password-confirm').value;
+      const message = document.querySelector('#reset-password-message');
+      const button = document.querySelector('#reset-password-submit');
+      if (password !== confirmPassword) {
+        message.textContent = 'Нууц үг таарахгүй байна.';
+        return;
+      }
+      button.disabled = true;
+      message.textContent = '';
+      try {
+        const token = new URL(window.location.href).searchParams.get('reset');
+        const result = await request('/api/password-reset/confirm', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ token, password }),
+        });
+        message.textContent = result.message;
+        setTimeout(closeResetPasswordDialog, 1200);
+      } catch (error) {
+        message.textContent = error.message;
+      } finally {
+        button.disabled = false;
+      }
+    });
+    roleInput.addEventListener('change', updateTeacherClubField);
+    document.querySelectorAll('.nav-item').forEach((item) => item.addEventListener('click', () => changeView(item.dataset.view)));
+    document.querySelectorAll('.mobile-nav-item').forEach((item) => item.addEventListener('click', () => changeView(item.dataset.view)));
+    document.querySelector('#notification-list').addEventListener('change', (event) => {
+      const checkbox = event.target.closest('.notification-checkbox');
+      if (!checkbox) return;
+      if (checkbox.checked) selectedNotificationIds.add(checkbox.dataset.notificationId);
+      else selectedNotificationIds.delete(checkbox.dataset.notificationId);
+      checkbox.closest('.notice-card').classList.toggle('is-selected', checkbox.checked);
+      updateNotificationSelection();
+    });
+    document.querySelector('#notification-list').addEventListener('click', (event) => {
+      const button = event.target.closest('.notice-open');
+      if (!button) return;
+      const notification = notifications.find((item) => item.id === button.dataset.notificationId);
+      if (notification) openNotification(notification);
+    });
+    document.querySelector('#select-all-notifications').addEventListener('change', (event) => {
+      document.querySelectorAll('.notification-checkbox').forEach((checkbox) => {
+        checkbox.checked = event.target.checked;
+        if (checkbox.checked) selectedNotificationIds.add(checkbox.dataset.notificationId);
+        else selectedNotificationIds.delete(checkbox.dataset.notificationId);
+        checkbox.closest('.notice-card').classList.toggle('is-selected', checkbox.checked);
+      });
+      updateNotificationSelection();
+    });
+    document.querySelector('#delete-notifications').addEventListener('click', async (event) => {
+      const button = event.currentTarget;
+      const ids = [...selectedNotificationIds];
+      if (!ids.length) return;
+      button.disabled = true;
+      try {
+        const result = await request('/api/notifications', {
+          method: 'DELETE',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ ids }),
+        });
+        await renderNotifications();
+        showToast(`${result.deletedCount} мэдэгдэл устгалаа.`);
+      } catch (error) {
+        showToast(error.message || 'Мэдэгдэл устгаж чадсангүй.');
+        updateNotificationSelection();
+      } finally {
+        button.disabled = selectedNotificationIds.size === 0;
+      }
+    });
+    document.querySelector('#filter-chips').addEventListener('click', (event) => {
+      const button = event.target.closest('[data-category]');
+      if (!button) return;
+      activeCategory = button.dataset.category;
+      document.querySelectorAll('.filter-chip').forEach((chip) => chip.setAttribute('aria-pressed', String(chip === button)));
+      renderClubs();
+    });
+    searchInput.addEventListener('input', renderClubs);
+    clubGrid.addEventListener('click', (event) => {
+      const button = event.target.closest('[data-club-id]');
+      if (button) openClub(button.dataset.clubId);
+    });
+    document.querySelector('#dialog-close').addEventListener('click', closeDialog);
+    document.querySelector('#dialog-cancel').addEventListener('click', closeDialog);
+    dialog.addEventListener('click', (event) => { if (event.target === dialog) closeDialog(); });
+    const notificationDialog = document.querySelector('#notification-dialog');
+    document.querySelector('#notification-dialog-close').addEventListener('click', closeNotificationDialog);
+    notificationDialog.addEventListener('click', (event) => {
+      if (event.target === notificationDialog) closeNotificationDialog();
+    });
+    document.addEventListener('keydown', (event) => {
+      if (event.key !== 'Escape') return;
+      if (!dialog.hidden) closeDialog();
+      if (!notificationDialog.hidden) closeNotificationDialog();
+      if (!document.querySelector('#club-edit-dialog').hidden) closeClubEditor();
+      if (!document.querySelector('#club-members-dialog').hidden) closeClubMembers();
+      if (!document.querySelector('#teacher-assignment-dialog').hidden) closeTeacherAssignments();
+    });
+    document.querySelector('#menu-toggle').addEventListener('click', () => sidebar.classList.toggle('open'));
+    document.querySelector('#theme-choice').addEventListener('change', (event) => {
+      document.body.dataset.theme = event.target.value;
+    });
+
+    document.querySelector('#admin-club-form').addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const form = event.currentTarget;
+      const button = form.querySelector('button[type="submit"]');
+      const feedback = document.querySelector('#admin-feedback');
+      const club = {
+        name: form.elements.name.value,
+        category: form.elements.category.value,
+        day: form.elements.day.value,
+        time: form.elements.time.value,
+        place: form.elements.place.value,
+        description: form.elements.description.value,
+        accent: form.elements.accent.value,
+        open: form.elements.open.checked,
+      };
+      setFeedback(feedback, '');
+      button.disabled = true;
+      try {
+        const result = await request('/api/clubs', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(club),
+        });
+        clubs.push(result.club);
+        renderAdminClubs();
+        renderClubs();
+        form.reset();
+        form.elements.accent.value = '#5142e8';
+        form.elements.open.checked = true;
+        setFeedback(feedback, 'Дугуйлан нэмэгдлээ.');
+        showToast('Шинэ дугуйлан бүх хэрэглэгчид харагдана.');
+      } catch (error) {
+        setFeedback(feedback, error.message, true);
+      } finally {
+        button.disabled = false;
+      }
+    });
+
+    document.querySelector('#admin-club-list').addEventListener('click', (event) => {
+      const button = event.target.closest('[data-club-action]');
+      if (!button) return;
+      const club = clubs.find((item) => item.id === button.closest('[data-club-id]').dataset.clubId);
+      if (!club) return;
+      if (button.dataset.clubAction === 'edit') openClubEditor(club);
+      if (button.dataset.clubAction === 'members') void openClubMembers(club);
+      if (button.dataset.clubAction === 'assign') void openTeacherAssignments(club);
+    });
+
+    document.querySelector('#teacher-assignment-close').addEventListener('click', closeTeacherAssignments);
+    document.querySelector('#teacher-assignment-dialog').addEventListener('click', (event) => {
+      if (event.target === event.currentTarget) closeTeacherAssignments();
+    });
+    document.querySelector('#teacher-assignment-save').addEventListener('click', async (event) => {
+      if (!assignmentClubId) return;
+      const button = event.currentTarget;
+      const teacherIds = [...document.querySelectorAll('#teacher-assignment-list input[type="checkbox"]:checked')]
+        .map((checkbox) => checkbox.value);
+      button.disabled = true;
+      setFeedback(document.querySelector('#teacher-assignment-feedback'), '');
+      try {
+        await request(`/api/admin/clubs/${encodeURIComponent(assignmentClubId)}/teachers`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ teacherIds }),
+        });
+        closeTeacherAssignments();
+        showToast('Дугуйлангийн багш нарыг шинэчиллээ.');
+      } catch (error) {
+        setFeedback(document.querySelector('#teacher-assignment-feedback'), error.message, true);
+      } finally {
+        button.disabled = false;
+      }
+    });
+
+    document.querySelector('#admin-user-list').addEventListener('click', async (event) => {
+      const button = event.target.closest('[data-save-role]');
+      if (!button) return;
+      const row = button.closest('[data-user-id]');
+      const userId = row.dataset.userId;
+      const role = row.querySelector('select').value;
+      button.disabled = true;
+      try {
+        await request(`/api/admin/users/${encodeURIComponent(userId)}/role`, {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ role }),
+        });
+        await renderAdminUsers();
+        showToast('Хэрэглэгчийн эрх шинэчлэгдлээ.');
+      } catch (error) {
+        showToast(error.message);
+        button.disabled = false;
+      }
+    });
+
+    document.querySelector('#club-edit-form').addEventListener('submit', async (event) => {
+      event.preventDefault();
+      if (!activeModeratedClub) return;
+      const form = event.currentTarget;
+      const button = form.querySelector('button[type="submit"]');
+      const feedback = document.querySelector('#club-edit-feedback');
+      const clubId = activeModeratedClub.id;
+      const club = {
+        name: form.elements.name.value,
+        category: form.elements.category.value,
+        day: form.elements.day.value,
+        time: form.elements.time.value,
+        place: form.elements.place.value,
+        description: form.elements.description.value,
+        accent: form.elements.accent.value,
+        open: form.elements.open.checked,
+      };
+      setFeedback(feedback, '');
+      button.disabled = true;
+      try {
+        const result = await request(`/api/clubs/${encodeURIComponent(clubId)}`, {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(club),
+        });
+        const index = clubs.findIndex((item) => item.id === clubId);
+        if (index >= 0) clubs[index] = result.club;
+        const assignedIndex = assignedClubs.findIndex((item) => item.id === clubId);
+        if (assignedIndex >= 0) assignedClubs[assignedIndex] = result.club;
+        closeClubEditor();
+        renderAdminClubs();
+        renderClubs();
+        renderSchedule();
+        showToast('Дугуйлангийн мэдээллийг шинэчиллээ.');
+      } catch (error) {
+        setFeedback(feedback, error.message, true);
+      } finally {
+        button.disabled = false;
+      }
+    });
+
+    document.querySelector('#club-edit-close').addEventListener('click', closeClubEditor);
+    document.querySelector('#club-edit-dialog').addEventListener('click', (event) => {
+      if (event.target === event.currentTarget) closeClubEditor();
+    });
+    document.querySelector('#club-members-close').addEventListener('click', closeClubMembers);
+    document.querySelector('#club-members-dialog').addEventListener('click', (event) => {
+      if (event.target === event.currentTarget) closeClubMembers();
+    });
+    document.querySelector('#club-member-list').addEventListener('click', async (event) => {
+      const button = event.target.closest('[data-member-id]');
+      if (!button || !activeModeratedClub) return;
+      const member = clubMembers.find((item) => item.id === button.dataset.memberId);
+      if (!member || !window.confirm(`${member.name} гишүүнийг дугуйлангаас хасах уу?`)) return;
+      const clubId = activeModeratedClub.id;
+      button.disabled = true;
+      try {
+        await request(`/api/clubs/${encodeURIComponent(clubId)}/members/${encodeURIComponent(member.id)}`, {
+          method: 'DELETE',
+        });
+        clubMembers = clubMembers.filter((item) => item.id !== member.id);
+        renderClubMembers();
+        if (currentUser && currentUser.id === member.id) {
+          memberships.delete(clubId);
+          renderClubs();
+          renderSchedule();
+        }
+        showToast('Гишүүнийг дугуйлангаас хаслаа.');
+      } catch (error) {
+        setFeedback(document.querySelector('#club-members-feedback'), error.message, true);
+      } finally {
+        if (button.isConnected) button.disabled = false;
+      }
+    });
+
+    document.querySelector('#profile-form').addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const button = event.currentTarget.querySelector('button[type="submit"]');
+      const feedback = document.querySelector('#profile-feedback');
+      setFeedback(feedback, '');
+      button.disabled = true;
+      try {
+        const result = await request('/api/profile', {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ name: document.querySelector('#settings-name').value }),
+        });
+        currentUser = result.user;
+        document.querySelector('#profile-name').textContent = currentUser.name;
+        document.querySelector('#topbar-name').textContent = currentUser.name.split(/\s+/)[0];
+        const initial = Array.from(currentUser.name.trim())[0] || 'С';
+        document.querySelector('#profile-avatar').textContent = initial;
+        document.querySelector('#topbar-avatar').textContent = initial;
+        setFeedback(feedback, 'Профайлыг хадгаллаа.');
+      } catch (error) {
+        setFeedback(feedback, error.message, true);
+      } finally {
+        button.disabled = false;
+      }
+    });
+
+    document.querySelector('#password-form').addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const form = event.currentTarget;
+      const button = form.querySelector('button[type="submit"]');
+      const feedback = document.querySelector('#password-feedback');
+      const currentPassword = document.querySelector('#current-password').value;
+      const newPassword = document.querySelector('#new-password').value;
+      const confirmPassword = document.querySelector('#confirm-password').value;
+      setFeedback(feedback, '');
+      if (newPassword !== confirmPassword) {
+        setFeedback(feedback, 'Шинэ нууц үгнүүд таарахгүй байна.', true);
+        return;
+      }
+      button.disabled = true;
+      try {
+        await request('/api/password', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ currentPassword, newPassword }),
+        });
+        form.reset();
+        setFeedback(feedback, 'Нууц үгийг шинэчиллээ. Бусад төхөөрөмжөөс гаргасан.');
+      } catch (error) {
+        setFeedback(feedback, error.message, true);
+      } finally {
+        button.disabled = false;
+      }
+    });
+
+    document.querySelector('#preferences-form').addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const button = event.currentTarget.querySelector('button[type="submit"]');
+      const feedback = document.querySelector('#preferences-feedback');
+      const previousSettings = settings;
+      const nextSettings = {
+        theme: document.querySelector('#theme-choice').value,
+        appNotifications: document.querySelector('#app-notifications').checked,
+        scheduleReminders: document.querySelector('#schedule-reminders').checked,
+      };
+      setFeedback(feedback, '');
+      button.disabled = true;
+      try {
+        const result = await request('/api/settings', {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(nextSettings),
+        });
+        settings = result.settings;
+        applySettings();
+        renderNotifications();
+        setFeedback(feedback, 'Тохиргоог хадгаллаа.');
+      } catch (error) {
+        settings = previousSettings;
+        applySettings();
+        setFeedback(feedback, error.message, true);
+      } finally {
+        button.disabled = false;
+      }
+    });
+
+    document.querySelector('#membership-button').addEventListener('click', async (event) => {
+      if (!activeClub) return;
+      const button = event.currentTarget;
+      const club = activeClub;
+      const wasMember = memberships.has(club.id);
+      button.disabled = true;
+      dialogMessage.textContent = '';
+      try {
+        await request(`/api/memberships/${encodeURIComponent(club.id)}`, { method: wasMember ? 'DELETE' : 'POST' });
+        if (wasMember) memberships.delete(club.id);
+        else memberships.add(club.id);
+        renderClubs();
+        renderSchedule();
+        button.textContent = memberships.has(club.id) ? 'Дугуйлангаас гарах' : 'Элсэх хүсэлт илгээх';
+        showToast(wasMember ? 'Дугуйлангаас гарлаа.' : 'Та дугуйланд амжилттай нэгдлээ.');
+        if (activeView === 'my-clubs' && wasMember) closeDialog();
+      } catch (error) {
+        dialogMessage.textContent = error.message;
+      } finally {
+        button.disabled = currentUser?.role === 'teacher' || (!memberships.has(club.id) && !club.open);
+      }
+    });
+
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      authMessage.textContent = '';
+      submitButton.disabled = true;
+      const data = { email: emailInput.value, password: passwordInput.value, role: roleInput.value };
+      if (mode === 'signup') {
+        data.name = nameInput.value;
+        if (roleInput.value === 'teacher') {
+          data.moderatorClubIds = [...document.querySelectorAll('input[name="moderatorClubIds"]:checked')]
+            .map((checkbox) => checkbox.value);
+        }
+      }
+      else data.rememberMe = document.querySelector('#remember-me').checked;
+      try {
+        const result = await request(`/api/${mode}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(data),
+        });
+        if (result.pendingApproval) {
+          form.reset();
+          setMode('login');
+          authMessage.textContent = result.message;
+          return;
+        }
+        await enterWorkspace(result.user);
+      } catch (error) {
+        authMessage.textContent = error.message || 'Сервертэй холбогдож чадсангүй. Дахин оролдоно уу.';
+      } finally {
+        submitButton.disabled = false;
+      }
+    });
+
+    document.querySelector('#logout-button').addEventListener('click', async (event) => {
+      const button = event.currentTarget;
+      button.disabled = true;
+      try {
+        await request('/api/logout', { method: 'POST' });
+        memberships = new Set();
+        workspace.hidden = true;
+        authScreen.hidden = false;
+        form.reset();
+        setMode('login');
+        emailInput.focus();
+      } catch (error) {
+        showToast(error.message);
+      } finally {
+        button.disabled = false;
+      }
+    });
+
+    if (new URL(window.location.href).searchParams.get('reset')) {
+      setMode('login');
+      document.querySelector('#reset-password-dialog').hidden = false;
+    }
+
+    request('/api/me')
+      .then((result) => enterWorkspace(result.user))
+      .catch((error) => {
+        if (error.message !== 'Not signed in.') authMessage.textContent = error.message;
+      });
+  </script>
+</body>
+</html>
